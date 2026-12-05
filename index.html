@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,12 +13,13 @@
 <title>Fumolento</title>
 <style>
 :root{
+  --fs:1;
   --bg:#1e1510; --bg2:#2b1d16; --card:#33231a; --line:#4a3426;
   --text:#f1e6d6; --muted:#b9a58d; --gold:#d6aa69; --gold2:#b8894a; --danger:#c8574a;
   --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
   --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
 html{height:100%;min-height:100vh;min-height:-webkit-fill-available}
 body{min-height:100vh;min-height:100dvh;min-height:-webkit-fill-available}
@@ -27,15 +28,15 @@ body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg2),rgba(43,29,22,.96));
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{font-family:var(--serif);font-weight:600;font-size:26px;margin:0;letter-spacing:.3px}
+h1{font-family:var(--serif);font-weight:600;font-size:calc(26px * var(--fs));margin:0;letter-spacing:.3px}
 h1 span{color:var(--gold)}
-.count{color:var(--muted);font-size:13px}
+.count{color:var(--muted);font-size:calc(13px * var(--fs))}
 .tools{display:flex;gap:8px;margin-top:10px}
 input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);
-  border-radius:10px;padding:9px 11px;width:100%;font-size:16px}
+  border-radius:10px;padding:9px 11px;width:100%;font-size:max(16px, calc(16px * var(--fs)))}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold2)}
 .tools select{width:auto;flex:0 0 auto}
-button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 14px;font-size:15px}
+button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 14px;font-size:calc(15px * var(--fs))}
 .btn{background:var(--gold);color:#2b1d16;font-weight:600}
 .btn2{background:var(--card);color:var(--text);border:1px solid var(--line)}
 .btnd{background:transparent;color:var(--danger);border:1px solid var(--danger)}
@@ -43,77 +44,78 @@ main{padding:14px 12px}
 .grid{display:grid;grid-template-columns:1fr;gap:8px;max-width:700px;margin:0 auto}
 .card.row{display:flex;align-items:center}
 .card.row .cap{flex:1;min-width:0;padding:12px 14px}
-.chev{color:var(--gold2);font-size:26px;padding:0 14px 0 4px;line-height:1}
+.chev{color:var(--gold2);font-size:calc(26px * var(--fs));padding:0 14px 0 4px;line-height:1}
 .card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
 .ph{aspect-ratio:2/1;background:#140e0b center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:var(--line)}
 .ph svg{width:28%;opacity:.55}
 .cap{padding:10px 14px 12px}
-.cap b{display:block;font-family:var(--serif);font-size:18px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cap small{display:block;color:var(--muted);font-size:14px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap b{display:block;font-family:var(--serif);font-size:calc(18px * var(--fs));color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap small{display:block;color:var(--muted);font-size:calc(14px * var(--fs));margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{text-align:center;color:var(--muted);padding:60px 20px;line-height:1.5}
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg2);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);z-index:6}
-nav button{flex:1;background:none;color:var(--muted);padding:9px 0 8px;font-size:12px;border-radius:0}
+nav button{flex:1;background:none;color:var(--muted);padding:9px 0 8px;font-size:calc(12px * var(--fs));border-radius:0}
 nav button.on{color:var(--gold)}
-nav button i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+nav button i{display:block;font-style:normal;font-size:calc(20px * var(--fs));line-height:1.2}
 /* sheet */
 .sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;display:none;
   padding:calc(10px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom))}
 .sheet.open{display:block}
 .sbar{display:flex;justify-content:space-between;align-items:center;padding:0 14px 10px}
-.back{background:none;color:var(--gold);padding:6px 0;font-size:17px}
+.back{background:none;color:var(--gold);padding:6px 0;font-size:calc(17px * var(--fs))}
 .hero{width:100%;max-height:62vh;object-fit:contain;background:#140e0b;display:block}
 .hero-ph{aspect-ratio:4/3;max-height:50vh}
 .det{padding:16px}
-.det h2{font-family:var(--serif);font-size:28px;margin:0;color:var(--gold);font-weight:600}
-.det .mod{font-family:var(--serif);font-size:20px;margin:2px 0 14px}
-.sec{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:20px 0 6px}
+.det h2{font-family:var(--serif);font-size:calc(28px * var(--fs));margin:0;color:var(--gold);font-weight:600}
+.det .mod{font-family:var(--serif);font-size:calc(20px * var(--fs));margin:2px 0 14px}
+.sec{font-size:calc(12px * var(--fs));letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:20px 0 6px}
 table{width:100%;border-collapse:collapse}
-td{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+td{padding:9px 0;border-bottom:1px solid var(--line);font-size:calc(15px * var(--fs));vertical-align:top}
 td:first-child{color:var(--muted);width:48%}
 .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .dim{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 8px;text-align:center}
-.dim b{display:block;font-size:18px;font-family:var(--serif);color:var(--text)}
-.dim small{color:var(--muted);font-size:11px}
+.dim b{display:block;font-size:calc(18px * var(--fs));font-family:var(--serif);color:var(--text)}
+.dim small{color:var(--muted);font-size:calc(11px * var(--fs))}
 .acts{display:flex;gap:10px;margin-top:24px}
 .acts button{flex:1}
-form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+form label{display:block;font-size:calc(13px * var(--fs));color:var(--muted);margin:12px 0 4px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .photo-pick{border:1px dashed var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
 .photo-pick img{width:100%;display:block;max-height:45vh;object-fit:contain;background:#140e0b}
 .photo-pick div{padding:28px;text-align:center;color:var(--muted)}
 .stat-big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat-big .dim b{font-size:24px}
-.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.stat-big .dim b{font-size:calc(24px * var(--fs))}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:calc(14px * var(--fs))}
 .bar span:first-child{width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar div{flex:1;background:var(--card);border-radius:6px;height:14px;overflow:hidden}
 .bar div i{display:block;height:100%;background:var(--gold2)}
 .bar span:last-child{width:28px;text-align:right;color:var(--muted)}
-.note{color:var(--muted);font-size:14px;line-height:1.5}
+.note{color:var(--muted);font-size:calc(14px * var(--fs));line-height:1.5}
 .lnk{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold2);padding-bottom:1px}
 .gal-wrap{position:relative;background:#140e0b}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .gal::-webkit-scrollbar{display:none}
 .gal img{flex:0 0 100%;width:100%;max-height:62vh;object-fit:contain;scroll-snap-align:center;display:block}
-.gal-n{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 9px;border-radius:12px}
+.gal-n{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:calc(12px * var(--fs));padding:3px 9px;border-radius:12px}
 .dots{display:flex;justify-content:center;gap:6px;padding:8px 0}
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
 .dots i.on{background:var(--gold)}
 .viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;align-items:center}
 .viewer .gal{width:100%;height:100%;align-items:center}
-.viewer .gal img{max-height:100vh}
-.vclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;z-index:2;color:#fff;font-size:22px}
+.viewer .gal img{max-height:100vh;touch-action:pan-x;transform-origin:center center;will-change:transform}
+.viewer .gal{touch-action:pan-x}
+.vclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;z-index:2;color:#fff;font-size:calc(22px * var(--fs))}
 .thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#140e0b;border:1px solid var(--line)}
 .th img{width:100%;height:100%;object-fit:cover}
-.th .tb{position:absolute;top:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
+.th .tb{position:absolute;top:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:calc(14px * var(--fs))}
 .th .del{right:4px}.th .star{left:4px;color:var(--gold)}
-.th .main{position:absolute;left:0;right:0;bottom:0;background:rgba(214,170,105,.9);color:#2b1d16;font-size:11px;font-weight:600;text-align:center;padding:2px}
+.th .main{position:absolute;left:0;right:0;bottom:0;background:rgba(214,170,105,.9);color:#2b1d16;font-size:calc(11px * var(--fs));font-weight:600;text-align:center;padding:2px}
 .th.add{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);border-style:dashed;cursor:pointer}
-.th.add span{font-size:28px;line-height:1}.th.add small{font-size:11px;margin-top:4px}
+.th.add span{font-size:calc(28px * var(--fs));line-height:1}.th.add small{font-size:calc(11px * var(--fs));margin-top:4px}
 .seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-top:10px}
-.seg button{flex:1;background:none;color:var(--muted);padding:7px 0;border-radius:8px;font-size:15px;font-weight:600}
+.seg button{flex:1;background:none;color:var(--muted);padding:7px 0;border-radius:8px;font-size:calc(15px * var(--fs));font-weight:600}
 .seg button.on{background:var(--gold);color:#2b1d16}
 .rate{display:flex;gap:6px;align-items:center}
 .rate i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold2);display:inline-block}
@@ -123,28 +125,52 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 .rpick button{flex:1;padding:9px 0;background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:600}
 .rpick button.on{background:var(--gold);color:#2b1d16;border-color:var(--gold)}
 .txt{white-space:pre-line;color:var(--text)}
-.stars{position:relative;display:inline-block;line-height:1;font-size:20px;letter-spacing:2px;vertical-align:middle;cursor:default}
+.stars{position:relative;display:inline-block;line-height:1;font-size:calc(20px * var(--fs));letter-spacing:2px;vertical-align:middle;cursor:default}
 .stars .s-bg{color:var(--line)}
 .stars .s-fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--gold)}
-.sv{color:var(--muted);font-size:13px;margin-left:6px}
+.sv{color:var(--muted);font-size:calc(13px * var(--fs));margin-left:6px}
 .spick{display:flex;align-items:center;gap:8px}
-.spick .big .stars{font-size:32px;cursor:pointer}
-.spick .azz{margin-left:auto;background:none;color:var(--muted);font-size:13px;padding:6px 4px}
+.spick .big .stars{font-size:calc(32px * var(--fs));cursor:pointer}
+.spick .azz{margin-left:auto;background:none;color:var(--muted);font-size:calc(13px * var(--fs));padding:6px 4px}
 .card.info{background:var(--bg2);border-color:var(--gold2)}
 .ib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
-.ib b{font-family:var(--serif);color:var(--gold);font-size:17px}
-.ib p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--text)}
-.ver{text-align:center;color:var(--muted);font-size:12px;opacity:.7;padding:26px 0 6px}
+.ib b{font-family:var(--serif);color:var(--gold);font-size:calc(17px * var(--fs))}
+.ib p{margin:4px 0 0;font-size:calc(14px * var(--fs));line-height:1.55;color:var(--text)}
+.top{min-height:40px}
+.hback{background:none;color:var(--gold);font-size:calc(34px * var(--fs));line-height:1;padding:0 6px 4px 0;margin-right:-4px}
+#ttl{flex:1}
+.gear{background:none;color:var(--gold);font-size:calc(24px * var(--fs));padding:4px 0 4px 8px;line-height:1}
+body.home nav{display:none}
+body.home{padding-bottom:env(safe-area-inset-bottom)}
+.tiles{display:flex;flex-direction:column;gap:16px;max-width:700px;margin:10px auto 0}
+.tile{display:flex;align-items:center;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px;cursor:pointer}
+.tile-ic{width:84px;height:84px;border-radius:14px;background:#140e0b;display:flex;align-items:center;justify-content:center;color:var(--gold2);flex:0 0 auto}
+.tile-ic svg{width:70%}
+.tile-t{flex:1}
+.tile-t b{display:block;font-family:var(--serif);font-size:calc(28px * var(--fs));color:var(--gold);font-weight:600}
+.tile-t small{color:var(--muted);font-size:calc(15px * var(--fs))}
+.fsrow{display:flex;align-items:center;gap:12px}
+.fsrow button{flex:0 0 72px;font-size:calc(18px * var(--fs));font-weight:600}
+.fsrow button:disabled{opacity:.35}
+.fsval{flex:1;text-align:center;font-size:calc(20px * var(--fs));font-family:var(--serif);color:var(--gold)}
+body.home main{display:flex;flex-direction:column;min-height:calc(100vh - 80px - env(safe-area-inset-top));min-height:calc(100dvh - 80px - env(safe-area-inset-top));padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+body.home #view{flex:1;display:flex;align-items:center;justify-content:center}
+body.home .tiles{margin:0 auto;width:100%;max-width:300px;gap:22px}
+body.home .tile{flex-direction:column;justify-content:center;text-align:center;padding:26px 18px 22px;gap:12px}
+body.home .tile-ic{width:110px;height:110px;border-radius:22px}
+body.home .tile-t{flex:0 0 auto}
+body.home .ver{padding-top:10px}
+.ver{text-align:center;color:var(--muted);font-size:calc(12px * var(--fs));opacity:.7;padding:26px 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
-  background:var(--gold);color:#2b1d16;padding:10px 16px;border-radius:20px;font-weight:600;font-size:14px;
+  background:var(--gold);color:#2b1d16;padding:10px 16px;border-radius:20px;font-weight:600;font-size:calc(14px * var(--fs));
   opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
 .toast.on{opacity:1}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>Fumo<span>lento</span></h1><div class="count" id="count"></div></div>
-  <div class="seg" id="seg"><button data-k="pipe" class="on">Pipe</button><button data-k="tab">Tabacchi</button></div>
+  <div class="top"><button class="hback" id="hback" aria-label="Home">‹</button><h1 id="ttl">Fumo<span>lento</span></h1>
+    <div class="count" id="count"></div><button class="gear" id="gear" aria-label="Impostazioni">⚙︎</button></div>
   <div class="tools" id="tools">
     <input id="q" type="search">
     <select id="sort"></select>
@@ -157,7 +183,6 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
   <button data-tab="coll" class="on"><i>▦</i>Collezione</button>
   <button data-tab="add"><i>＋</i>Aggiungi</button>
   <button data-tab="stats"><i>▥</i>Statistiche</button>
-  <button data-tab="backup"><i>⇅</i>Backup</button>
 </nav>
 
 <div class="sheet" id="sheet"></div>
@@ -167,7 +192,7 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 
 <script>
 "use strict";
-const VERSIONE="2.1", DATA_VERSIONE="5 dicembre 2026";
+const VERSIONE="2.5", DATA_VERSIONE="5 dicembre 2026";
 const PIPE_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><path d="M8 10h26v30a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 40z"/><rect x="32" y="34" width="26" height="9" rx="4"/><path d="M58 35l36 3v3l-36 3z"/></svg>';
 const TAB_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><rect x="30" y="8" width="40" height="8" rx="3"/><rect x="32" y="18" width="36" height="36" rx="5"/></svg>';
 
@@ -186,7 +211,7 @@ const KINDS={
     testo:["produttore","nome","composizione","caratteristiche"],
     riga:p=>p.nome||"",
     titolo2:"nome",
-    sort:[["prod","Produttore"],["nome","Nome"],["corpo","Corpo"],["arom","Gusto aromatico"],["recent","Ultimi aggiunti"]]}
+    sort:[["prod","Produttore"],["nome","Nome"],["corpo","Corpo"],["arom","Gusto aromatico"],["tprice","Prezzo"],["recent","Ultimi aggiunti"]]}
 };
 const PIPE_FIELDS=[["stile","Stile pipa"],["shape","Shape"],["filtro","Filtro"],["bocchino","Bocchino"],["pagata","Pagata"]];
 const DIMS=[
@@ -274,14 +299,15 @@ const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.re
 const dataToBlob=async d=>(await fetch(d)).blob();
 
 /* ---------- navigazione ---------- */
-let tab="coll", kind="pipe";
-try{kind=localStorage.getItem("sezione")==="tab"?"tab":"pipe";}catch(e){}
-function setKind(k){kind=k;try{localStorage.setItem("sezione",k);}catch(e){}
-  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+let tab="coll", kind="pipe", screen="home";
+function setKind(k){kind=k;screen=k;tab="coll";
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.tab==="coll"));
   $("#q").value="";$("#q").placeholder=KINDS[k].cerca;
   $("#sort").innerHTML=KINDS[k].sort.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
   render();window.scrollTo(0,0);}
-document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>setKind(b.dataset.k));
+function goHome(){screen="home";render();window.scrollTo(0,0);}
+$("#hback").onclick=goHome;
+$("#gear").onclick=openSettings;
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==="add"){openForm(kind);return;}
   tab=b.dataset.tab;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
@@ -289,14 +315,27 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
 $("#q").oninput=render;$("#sort").onchange=render;
 
 function render(){
-  const K=KINDS[kind],L=DATA[kind];
   $("#ver").textContent=`Fumolento · versione ${VERSIONE} · ${DATA_VERSIONE}`;
-  $("#seg").style.display=tab==="backup"?"none":"flex";
+  const home=screen==="home";
+  document.body.classList.toggle("home",home);
+  $("#hback").style.display=home?"none":"";
+  if(home){
+    $("#ttl").innerHTML="Fumo<span>lento</span>";$("#count").textContent="";$("#tools").style.display="none";
+    return renderHome();
+  }
+  const K=KINDS[kind],L=DATA[kind];
+  $("#ttl").textContent=K.titolo;
   $("#tools").style.display=tab==="coll"?"flex":"none";
-  $("#count").textContent=tab==="backup"?"":L.length+" "+(L.length===1?K.uno:K.tanti);
+  $("#count").textContent=L.length+" "+(L.length===1?K.uno:K.tanti);
   if(tab==="stats") return renderStats();
-  if(tab==="backup") return renderBackup();
   renderColl();
+}
+function renderHome(){
+  const tile=k=>{const K=KINDS[k],n=DATA[k].length;
+    return `<div class="tile" data-k="${k}"><div class="tile-ic">${K.svg}</div>
+      <div class="tile-t"><b>${K.titolo}</b><small>${n} ${n===1?K.uno:K.tanti}</small></div></div>`;};
+  $("#view").innerHTML=`<div class="tiles">${tile("pipe")}${tile("tab")}</div>`;
+  $("#view").querySelectorAll(".tile").forEach(t=>t.onclick=()=>setKind(t.dataset.k));
 }
 
 function renderColl(){
@@ -308,6 +347,7 @@ function renderColl(){
   list.sort((a,b)=>s==="shape"?c(a.shape,b.shape)||c(a.produttore,b.produttore)
     :s==="price"?(num(b.pagata)??-1)-(num(a.pagata)??-1)
     :s==="nome"?c(a.nome,b.nome)
+    :s==="tprice"?(num(b.prezzo)??-1)-(num(a.prezzo)??-1)
     :s==="corpo"||s==="arom"?(b[s]||0)-(a[s]||0)||c(a.produttore,b.produttore)
     :s==="recent"?(b.creato||0)-(a.creato||0)
     :c(a.produttore,b.produttore)||c(a[n2],b[n2]));
@@ -342,7 +382,8 @@ async function openDetail(k,id){
     ${p.note?`<div class="sec">Note</div><p class="note txt">${linkify(p.note)}</p>`:""}`;
   }else{
     corpo=`<h2>${esc(p.produttore||"—")}</h2><div class="mod">${esc(p.nome||"")}</div>
-    <table><tr><td>Composizione</td><td>${esc(p.composizione||"—")}</td></tr></table>
+    <table><tr><td>Composizione</td><td>${esc(p.composizione||"—")}</td></tr>
+      <tr><td>Prezzo</td><td>${euro(num(p.prezzo))}</td></tr></table>
     <div class="sec">Profilo</div>
     <table class="rates">${RATES.map(([f,l])=>`<tr><td>${l}</td><td>${stars(p[f])} <small class="sv">${fmtV(p[f])}</small></td></tr>`).join("")}</table>
     ${p.caratteristiche?`<div class="sec">Caratteristiche</div><p class="note txt">${linkify(p.caratteristiche)}</p>`:""}`;
@@ -365,6 +406,39 @@ function openViewer(us,i){
   v.innerHTML=`<button class="back vclose">✕</button><div class="gal">${us.map(u=>`<img src="${u}">`).join("")}</div>`;
   document.body.appendChild(v);const g=v.querySelector(".gal");g.scrollLeft=i*g.clientWidth;
   v.querySelector(".vclose").onclick=()=>v.remove();
+  // ingrandimento con due dita / doppio tocco, solo nella foto aperta
+  let sc=1,tx=0,ty=0,img=null,st=null,lastTap=0;
+  const cur=()=>g.children[Math.round(g.scrollLeft/g.clientWidth)];
+  const ctr=()=>{const r=img.getBoundingClientRect();return{x:r.left+r.width/2-tx,y:r.top+r.height/2-ty};};
+  const clampT=()=>{const mx=(sc-1)*img.clientWidth/2+20,my=(sc-1)*img.clientHeight/2+20;
+    tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty));};
+  const apply=(anim)=>{img.style.transition=anim?"transform .2s":"none";img.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`;
+    g.style.overflowX=sc>1.01?"hidden":"auto";};
+  const reset=(anim)=>{if(img){sc=1;tx=ty=0;apply(anim);}};
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  const mid=t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
+  g.addEventListener("touchstart",e=>{
+    const t=e.touches;
+    if(t.length===2){e.preventDefault();const n=cur();if(n!==img){reset();img=n;}
+      st={pinch:true,d:dist(t),sc,tx,ty,m:mid(t),c:ctr()};}
+    else if(t.length===1&&sc>1.01){st={pan:true,x:t[0].clientX,y:t[0].clientY,tx,ty};}
+  },{passive:false});
+  g.addEventListener("touchmove",e=>{
+    const t=e.touches;if(!st)return;
+    if(st.pinch&&t.length===2){e.preventDefault();
+      const ns=Math.max(1,Math.min(5,st.sc*dist(t)/st.d)),k=ns/st.sc,m=mid(t);
+      sc=ns;tx=st.tx*k+(st.m.x-st.c.x)*(1-k)+(m.x-st.m.x);ty=st.ty*k+(st.m.y-st.c.y)*(1-k)+(m.y-st.m.y);clampT();apply();}
+    else if(st.pan&&t.length===1){e.preventDefault();tx=st.tx+t[0].clientX-st.x;ty=st.ty+t[0].clientY-st.y;clampT();apply();}
+  },{passive:false});
+  g.addEventListener("touchend",e=>{
+    if(e.touches.length===0){if(sc<1.05)reset(true);st=null;
+      const now=Date.now(),ct=e.changedTouches[0];
+      if(now-lastTap<300&&ct){e.preventDefault();const n=cur();if(n!==img){reset();img=n;}
+        if(sc>1.01)reset(true);else{const c=ctr();sc=2.5;tx=(ct.clientX-c.x)*(1-sc);ty=(ct.clientY-c.y)*(1-sc);clampT();apply(true);}
+        lastTap=0;}else lastTap=now;}
+    else if(e.touches.length===1&&sc>1.01){st={pan:true,x:e.touches[0].clientX,y:e.touches[0].clientY,tx,ty};}
+  },{passive:false});
+  g.addEventListener("scroll",()=>{if(img&&img!==cur())reset();});
 }
 function closeSheet(){$("#sheet").classList.remove("open");$("#sheet").innerHTML="";}
 
@@ -386,8 +460,9 @@ async function openForm(k,p){
   }else{
     campi=`${inp("produttore","Produttore")}${inp("nome","Nome")}
      <label>Composizione</label><textarea name="composizione" rows="2">${esc(p.composizione??"")}</textarea>
+     ${inp("prezzo","Prezzo (€)",'inputmode="decimal"')}
      ${RATES.map(([f,l])=>`<label>${l}</label><div class="spick" data-f="${f}"><span class="big">${stars(p[f])}</span><span class="sv">${fmtV(p[f])||"–"}</span><button type="button" class="azz">Azzera</button></div>`).join("")}
-     <p class="note" style="font-size:12px;margin:6px 0 0">Tocca la metà sinistra di una stella per il mezzo voto, la destra per il voto intero.</p>
+     <p class="note" style="font-size:calc(12px * var(--fs));margin:6px 0 0">Tocca la metà sinistra di una stella per il mezzo voto, la destra per il voto intero.</p>
      <label>Caratteristiche</label><textarea name="caratteristiche" rows="5">${esc(p.caratteristiche??"")}</textarea>`;
   }
   const sh=$("#sheet");
@@ -395,7 +470,7 @@ async function openForm(k,p){
   <form class="det" id="f" autocomplete="off">
    <div class="sec" style="margin-top:4px">Foto</div>
    <div class="thumbs" id="thumbs"></div>
-   <p class="note" style="font-size:12px;margin:6px 0 0">La prima foto è la principale. Tocca ★ per renderne principale un'altra.</p>
+   <p class="note" style="font-size:calc(12px * var(--fs));margin:6px 0 0">La prima foto è la principale. Tocca ★ per renderne principale un'altra.</p>
    ${campi}
    ${Object.entries(SUGG).map(([f,a])=>`<datalist id="dl-${f}">${a.map(x=>`<option value="${x}">`).join("")}</datalist>`).join("")}
    ${isNew?"":`<div class="acts"><button type="button" class="btnd" id="del">Elimina ${K.uno}</button></div>`}
@@ -431,6 +506,7 @@ async function openForm(k,p){
       for(const [f] of DIMS) o[f]=num(fd.get(f));
     }else{
       for(const f of ["produttore","nome","composizione","caratteristiche"]) o[f]=(fd.get(f)||"").trim();
+      o.prezzo=num(fd.get("prezzo"));
       for(const [f] of RATES) o[f]=rv[f];
     }
     if(!o.produttore&&!o[K.titolo2]){toast("Inserisci almeno produttore o "+(k==="pipe"?"modello":"nome"));return;}
@@ -456,6 +532,7 @@ function renderStats(){
       <div class="dim"><b>${media("corpo")}</b><small>Corpo medio</small></div>
       <div class="dim"><b>${media("arom")}</b><small>Gusto aromatico medio</small></div>
       <div class="dim"><b>${media("profumo")}</b><small>Profumo ambientale medio</small></div>
+      <div class="dim"><b>${(()=>{const v=L.map(p=>num(p.prezzo)).filter(x=>x!=null);return v.length?euro(v.reduce((a,b)=>a+b,0)/v.length):"—";})()}</b><small>Prezzo medio</small></div>
     </div>
     <div class="sec">Per produttore</div>${bars(by("produttore"))}
     <div class="sec">Per corpo</div>${bars(by("corpo"))}`;
@@ -477,17 +554,39 @@ function renderStats(){
 }
 
 /* ---------- backup (pipe + tabacchi in un unico file) ---------- */
-function renderBackup(){
-  $("#view").innerHTML=`<div class="det" style="padding:4px">
-   <div class="sec">Esporta</div>
+const FS_STEPS=[0.85,1,1.1,1.2,1.35,1.5];
+function applyFS(){let v=1;try{v=+localStorage.getItem("testo")||1;}catch(e){}
+  document.documentElement.style.setProperty("--fs",v);return v;}
+function openSettings(){
+  const sh=$("#sheet");
+  const draw=()=>{const v=applyFS();const i=FS_STEPS.indexOf(v);
+    sh.innerHTML=`<div class="sbar"><button class="back" id="bk">‹ Indietro</button><b>Impostazioni</b><span style="width:70px"></span></div>
+    <div class="det">
+     <div class="sec" style="margin-top:4px">Dimensione del testo</div>
+     <div class="fsrow"><button class="btn2" id="fsm" ${i<=0?"disabled":""}>A−</button>
+       <span class="fsval">${Math.round(v*100)}%</span>
+       <button class="btn2" id="fsp" ${i>=FS_STEPS.length-1?"disabled":""}>A+</button></div>
+     <p class="note" style="text-align:center">Anteprima: Dunhill Cumberland Gruppo 3</p>
+     <button class="btn2" id="fsr" style="width:100%;margin-top:4px">Ripristina 100%</button>
+     ${backupHTML()}
+    </div>`;
+    $("#bk").onclick=closeSheet;
+    const set=d=>{const j=Math.min(FS_STEPS.length-1,Math.max(0,(i<0?1:i)+d));try{localStorage.setItem("testo",FS_STEPS[j]);}catch(e){}draw();};
+    $("#fsm").onclick=()=>set(-1);$("#fsp").onclick=()=>set(1);
+    $("#fsr").onclick=()=>{try{localStorage.setItem("testo",1);}catch(e){}draw();};
+    $("#exp").onclick=exportBackup;$("#imp").onclick=()=>$("#importIn").click();
+  };
+  draw();sh.classList.add("open");sh.scrollTop=0;
+}
+function backupHTML(){
+  return `<div>
+   <div class="sec">Backup · Esporta</div>
    <p class="note">Salva un unico file con tutte le pipe, tutti i tabacchi e tutte le foto. Tienilo in iCloud Drive come copia di sicurezza.</p>
    <button class="btn" id="exp" style="width:100%">Esporta backup</button>
-   <div class="sec">Importa</div>
+   <div class="sec">Backup · Importa</div>
    <p class="note">Aggiunge o aggiorna pipe e tabacchi dal file. Quello che hai già nell'app non viene mai cancellato: le foto del file vengono aggiunte a quelle che hai già.</p>
    <button class="btn2" id="imp" style="width:100%">Importa file…</button>
   </div>`;
-  $("#exp").onclick=exportBackup;
-  $("#imp").onclick=()=>$("#importIn").click();
 }
 async function packList(L){const out=[];
   for(const p of L){const bs=await getFotos(p.id);const f=[];for(const b of bs)f.push(await blobToData(b));out.push({...p,foto:f.length?f:undefined});}
@@ -522,7 +621,7 @@ $("#importIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if
     const pp=Array.isArray(d)?d:(d.pipe||[]);const tt=Array.isArray(d)?[]:(d.tabacchi||[]);
     if(!pp.length&&!tt.length)throw new Error("file non valido");
     const a=await importList("pipe",pp),b=await importList("tab",tt);
-    toast(`${a.nuove+b.nuove} nuovi · ${a.agg+b.agg} aggiornati`);render();}
+    toast(`${a.nuove+b.nuove} nuovi · ${a.agg+b.agg} aggiornati`);render();if(screen==="home")renderHome();}
   catch(err){alert("Impossibile importare: "+err.message);}};
 
 /* ---------- dati del repository (pipe.json, tabacchi.json): solo elementi nuovi ---------- */
@@ -544,7 +643,7 @@ async function loadSeed(k){
 (async()=>{
   await openDB();
   DATA.pipe=await getAll("pipe");DATA.tab=await getAll("tabacchi");
-  setKind(kind);
+  applyFS();render();
   const n=(await loadSeed("pipe"))+(await loadSeed("tab"));
   if(n)toast(n+" elementi aggiunti");
   render();
@@ -552,6 +651,9 @@ async function loadSeed(k){
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
 })();
 
+
+/* niente zoom con doppio tocco né con pizzico (iOS) */
+document.addEventListener("gesturestart",e=>e.preventDefault());
 </script>
 </body>
 </html>
