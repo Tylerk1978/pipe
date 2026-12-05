@@ -19,7 +19,7 @@
    "peso": 34,
    "note": "",
    "creato": 1,
-   "foto": "foto/anatra-52.jpg"
+   "foto": "anatra-52.jpg"
   },
   {
    "id": "castello-old-antiquari-kk-15",
@@ -38,7 +38,7 @@
    "peso": null,
    "note": "",
    "creato": 2,
-   "foto": "foto/castello-old-antiquari-kk-15.jpg"
+   "foto": "castello-old-antiquari-kk-15.jpg"
   },
   {
    "id": "dunhill-cumberland-g3-billiard",
@@ -57,7 +57,7 @@
    "peso": 36,
    "note": "Serie Cumberland, radica sabbiata.\nhttps://www.pipeonline.it/it/pipe/8187-dunhill-cumberland-gruppo-3-billiard.html",
    "creato": 3,
-   "foto": "foto/dunhill-cumberland-g3-billiard.jpg"
+   "foto": "dunhill-cumberland-g3-billiard.jpg"
   },
   {
    "id": "mastro-geppetto-panel-45",
@@ -76,7 +76,7 @@
    "peso": 41,
    "note": "https://www.lepipe.it/it/scheda.asp?ID=8649",
    "creato": 4,
-   "foto": "foto/mastro-geppetto-panel-45.jpg"
+   "foto": "mastro-geppetto-panel-45.jpg"
   },
   {
    "id": "peterson-army-bw-bulldog",
@@ -95,7 +95,7 @@
    "note": "https://www.lepipe.it/it/scheda.asp?id=8154",
    "creato": 5,
    "stile": "",
-   "foto": "foto/peterson-army-bw-bulldog.jpg"
+   "foto": "peterson-army-bw-bulldog.jpg"
   },
   {
    "id": "radice-rind-pot",
@@ -114,7 +114,7 @@
    "peso": 70,
    "note": "Serie Rind, radica rusticata.\nhttps://www.pipeonline.it/it/pipe-dritte/12180-radice-rind-rusticata-pot.html",
    "creato": 6,
-   "foto": "foto/radice-rind-pot.jpg"
+   "foto": "radice-rind-pot.jpg"
   },
   {
    "id": "santambrogio-chimney-army-adfl2024",
@@ -133,7 +133,7 @@
    "stile": "",
    "filtro": "",
    "profondita": null,
-   "foto": "foto/santambrogio-chimney-army-adfl2024.jpg"
+   "foto": "santambrogio-chimney-army-adfl2024.jpg"
   },
   {
    "id": "savinelli-morellina-128",
@@ -152,7 +152,7 @@
    "note": "Serie Morellina, finitura liscia, misura regular.\nhttps://www.savinelli.it/it_it/morellina-128-p413lms-6-128.html",
    "creato": 8,
    "filtro": "",
-   "foto": "foto/savinelli-morellina-128.jpg"
+   "foto": "savinelli-morellina-128.jpg"
   },
   {
    "id": "savinelli-one-106",
@@ -171,7 +171,7 @@
    "creato": 9,
    "filtro": "",
    "pagata": null,
-   "foto": "foto/savinelli-one-106.jpg"
+   "foto": "savinelli-one-106.jpg"
   },
   {
    "id": "savinelli-oscar-601",
@@ -190,7 +190,7 @@
    "filtro": "",
    "diamEst": null,
    "pagata": null,
-   "foto": "foto/savinelli-oscar-601.jpg"
+   "foto": "savinelli-oscar-601.jpg"
   },
   {
    "id": "savinelli-saint-nicholas-2025",
@@ -209,7 +209,7 @@
    "peso": 57,
    "note": "Serie Saint Nicholas, radica rusticata.\nhttps://www.pipeonline.it/it/pipe-curve/12274-pipa-savinelli-saint-nicholas-2025-rusticata-full-bent.html",
    "creato": 11,
-   "foto": "foto/savinelli-saint-nicholas-2025.jpg"
+   "foto": "savinelli-saint-nicholas-2025.jpg"
   },
   {
    "id": "tom-spanu-adfl2026",
@@ -228,7 +228,7 @@
    "diamEst": null,
    "profondita": null,
    "peso": null,
-   "foto": "foto/tom-spanu-adfl2026.jpg"
+   "foto": "tom-spanu-adfl2026.jpg"
   },
   {
    "id": "viprati-rhodesian-67",
@@ -247,7 +247,7 @@
    "note": "Radica rusticata.\nhttps://www.lepipe.it/it/scheda.asp?id=10249",
    "creato": 13,
    "stile": "",
-   "foto": "foto/viprati-rhodesian-67.jpg"
+   "foto": "viprati-rhodesian-67.jpg"
   }
  ]
 }
