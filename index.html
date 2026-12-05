@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Le mie Pipe">
+<meta name="theme-color" content="#2b1d16">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<title>Le mie Pipe</title>
+<style>
+:root{
+  --bg:#1e1510; --bg2:#2b1d16; --card:#33231a; --line:#4a3426;
+  --text:#f1e6d6; --muted:#b9a58d; --gold:#d6aa69; --gold2:#b8894a; --danger:#c8574a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg2),rgba(43,29,22,.96));
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{font-family:var(--serif);font-weight:600;font-size:26px;margin:0;letter-spacing:.3px}
+h1 span{color:var(--gold)}
+.count{color:var(--muted);font-size:13px}
+.tools{display:flex;gap:8px;margin-top:10px}
+input,select,textarea{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:9px 11px;width:100%;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold2)}
+.tools select{width:auto;flex:0 0 auto}
+button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 14px;font-size:15px}
+.btn{background:var(--gold);color:#2b1d16;font-weight:600}
+.btn2{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.btnd{background:transparent;color:var(--danger);border:1px solid var(--danger)}
+main{padding:14px 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
+.ph{aspect-ratio:4/3;background:#140e0b center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:var(--line)}
+.ph svg{width:46%;opacity:.55}
+.cap{padding:8px 10px 10px}
+.cap b{display:block;font-family:var(--serif);font-size:15px;color:var(--gold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap small{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{text-align:center;color:var(--muted);padding:60px 20px;line-height:1.5}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bg2);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;color:var(--muted);padding:9px 0 8px;font-size:12px;border-radius:0}
+nav button.on{color:var(--gold)}
+nav button i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+/* sheet */
+.sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;display:none;
+  padding:calc(10px + env(safe-area-inset-top)) 0 calc(30px + env(safe-area-inset-bottom))}
+.sheet.open{display:block}
+.sbar{display:flex;justify-content:space-between;align-items:center;padding:0 14px 10px}
+.back{background:none;color:var(--gold);padding:6px 0;font-size:17px}
+.hero{width:100%;max-height:62vh;object-fit:contain;background:#140e0b;display:block}
+.hero-ph{aspect-ratio:4/3;max-height:50vh}
+.det{padding:16px}
+.det h2{font-family:var(--serif);font-size:28px;margin:0;color:var(--gold);font-weight:600}
+.det .mod{font-family:var(--serif);font-size:20px;margin:2px 0 14px}
+.sec{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin:20px 0 6px}
+table{width:100%;border-collapse:collapse}
+td{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+td:first-child{color:var(--muted);width:48%}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.dim{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 8px;text-align:center}
+.dim b{display:block;font-size:18px;font-family:var(--serif);color:var(--text)}
+.dim small{color:var(--muted);font-size:11px}
+.acts{display:flex;gap:10px;margin-top:24px}
+.acts button{flex:1}
+form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.photo-pick{border:1px dashed var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.photo-pick img{width:100%;display:block;max-height:45vh;object-fit:contain;background:#140e0b}
+.photo-pick div{padding:28px;text-align:center;color:var(--muted)}
+.stat-big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat-big .dim b{font-size:24px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+.bar span:first-child{width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar div{flex:1;background:var(--card);border-radius:6px;height:14px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--gold2)}
+.bar span:last-child{width:28px;text-align:right;color:var(--muted)}
+.note{color:var(--muted);font-size:14px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  background:var(--gold);color:#2b1d16;padding:10px 16px;border-radius:20px;font-weight:600;font-size:14px;
+  opacity:0;transition:opacity .25s;pointer-events:none;z-index:20}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Le mie <span>Pipe</span></h1><div class="count" id="count"></div></div>
+  <div class="tools" id="tools">
+    <input id="q" type="search" placeholder="Cerca produttore, modello, shape…">
+    <select id="sort">
+      <option value="prod">Produttore</option>
+      <option value="shape">Shape</option>
+      <option value="price">Prezzo</option>
+      <option value="recent">Ultime aggiunte</option>
+    </select>
+  </div>
+</header>
+
+<main id="view"></main>
+
+<nav>
+  <button data-tab="coll" class="on"><i>▦</i>Collezione</button>
+  <button data-tab="add"><i>＋</i>Aggiungi</button>
+  <button data-tab="stats"><i>▥</i>Statistiche</button>
+  <button data-tab="backup"><i>⇅</i>Backup</button>
+</nav>
+
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="photoIn" accept="image/*" hidden>
+<input type="file" id="importIn" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+const PIPE_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><path d="M8 10h26v30a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 40z"/><rect x="32" y="34" width="26" height="9" rx="4"/><path d="M58 35l36 3v3l-36 3z"/></svg>';
+const FIELDS=[
+  ["produttore","Produttore"],["modello","Modello"],["stile","Stile pipa"],["shape","Shape"],
+  ["filtro","Filtro"],["bocchino","Bocchino"],["pagata","Pagata"],["note","Note"]
+];
+const DIMS=[
+  ["diamInt","Ø interno","mm"],["diamEst","Ø esterno","mm"],["profondita","Prof. fornello","mm"],
+  ["lunghezza","Lunghezza","mm"],["altezza","Altezza","mm"],["peso","Peso","g"]
+];
+const SUGG={
+  stile:["Dritta","Curva","Semicurva","Classica","Freehand","Danese","Inglese","Italiana","Rustica","Sabbiata","Liscia"],
+  shape:["Billiard","Bent Billiard","Apple","Bent Apple","Dublin","Bent Dublin","Pot","Prince","Bulldog","Rhodesian","Poker","Canadian","Liverpool","Lumberman","Lovat","Zulu","Author","Egg","Tomato","Volcano","Brandy","Acorn","Oom Paul","Calabash","Churchwarden","Chimney","Cutty","Horn","Freehand"],
+  filtro:["Senza filtro","9 mm","6 mm","3 mm"],
+  bocchino:["Ebanite","Cumberland","Metacrilato","Acrilico","Corno","Ambra"]
+};
+
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("lemiepipe",1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("pipe",{keyPath:"id"});d.createObjectStore("foto");};
+  r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error);});}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);
+  const out=fn(s);t.oncomplete=()=>res(out instanceof IDBRequest?out.result:out);t.onerror=()=>rej(t.error);});}
+const getAll=()=>tx("pipe","readonly",s=>s.getAll());
+const putPipe=p=>tx("pipe","readwrite",s=>s.put(p));
+const delPipe=id=>tx("pipe","readwrite",s=>s.delete(id));
+const getFoto=id=>tx("foto","readonly",s=>s.get(id));
+const putFoto=(id,blob)=>tx("foto","readwrite",s=>s.put(blob,id));
+const delFoto=id=>tx("foto","readwrite",s=>s.delete(id));
+
+let PIPE=[]; const urls={};
+async function fotoURL(id){
+  if(urls[id]!==undefined) return urls[id];
+  const b=await getFoto(id); urls[id]=b?URL.createObjectURL(b):null; return urls[id];
+}
+function dropURL(id){ if(urls[id]) URL.revokeObjectURL(urls[id]); delete urls[id]; }
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num=v=>{if(v===""||v==null)return null;const n=parseFloat(String(v).replace(",","."));return isNaN(n)?null:n;};
+const fmtN=v=>v==null||v===""?"—":String(v).replace(".",",");
+const euro=v=>v==null||v===""?"—":Number(v).toLocaleString("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:2});
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800);}
+const uid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+function resizeImage(file,max=1600){return new Promise((res,rej)=>{
+  const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));
+    w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement("canvas");c.width=w;c.height=h;
+    c.getContext("2d").drawImage(img,0,0,w,h);c.toBlob(b=>{URL.revokeObjectURL(img.src);res(b)},"image/jpeg",.86);};
+  img.onerror=rej;img.src=URL.createObjectURL(file);});}
+const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});
+const dataToBlob=async d=>(await fetch(d)).blob();
+
+/* ---------- tabs ---------- */
+let tab="coll";
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.tab;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  if(tab==="add"){openForm();tab="coll";document.querySelector('nav [data-tab="coll"]').classList.add("on");b.classList.remove("on");}
+  render();window.scrollTo(0,0);});
+$("#q").oninput=render;$("#sort").onchange=render;
+
+function render(){
+  $("#tools").style.display=tab==="coll"?"flex":"none";
+  $("#count").textContent=PIPE.length+(PIPE.length===1?" pipa":" pipe");
+  if(tab==="stats") return renderStats();
+  if(tab==="backup") return renderBackup();
+  renderColl();
+}
+
+async function renderColl(){
+  const q=$("#q").value.trim().toLowerCase();
+  let list=PIPE.filter(p=>!q||[p.produttore,p.modello,p.shape,p.stile,p.bocchino,p.filtro].join(" ").toLowerCase().includes(q));
+  const s=$("#sort").value, c=(a,b)=>String(a||"").localeCompare(String(b||""),"it",{sensitivity:"base"});
+  list.sort((a,b)=>s==="shape"?c(a.shape,b.shape)||c(a.produttore,b.produttore)
+    :s==="price"?(num(b.pagata)??-1)-(num(a.pagata)??-1)
+    :s==="recent"?(b.creato||0)-(a.creato||0)
+    :c(a.produttore,b.produttore)||c(a.modello,b.modello));
+  const v=$("#view");
+  if(!PIPE.length){v.innerHTML='<div class="empty">'+PIPE_SVG.replace("<svg",'<svg style="width:90px;opacity:.4"')+'<p>Nessuna pipa ancora.<br>Tocca <b>＋ Aggiungi</b> oppure importa un file da <b>Backup</b>.</p></div>';return;}
+  if(!list.length){v.innerHTML='<div class="empty">Nessuna pipa trovata.</div>';return;}
+  v.innerHTML='<div class="grid">'+list.map(p=>`<div class="card" data-id="${p.id}"><div class="ph" data-f="${p.id}">${PIPE_SVG}</div>
+    <div class="cap"><b>${esc(p.produttore||"—")}</b><small>${esc(p.modello||"")}${p.shape?" · "+esc(p.shape):""}</small></div></div>`).join("")+'</div>';
+  v.querySelectorAll(".card").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+  for(const e of v.querySelectorAll("[data-f]")){const u=await fotoURL(e.dataset.f);if(u){e.style.backgroundImage=`url(${u})`;e.innerHTML="";}}
+}
+
+/* ---------- detail ---------- */
+async function openDetail(id){
+  const p=PIPE.find(x=>x.id===id);if(!p)return;const u=await fotoURL(id);
+  const sh=$("#sheet");
+  sh.innerHTML=`<div class="sbar"><button class="back" id="bk">‹ Collezione</button><button class="back" id="ed">Modifica</button></div>
+   ${u?`<img class="hero" src="${u}" alt="">`:`<div class="ph hero-ph">${PIPE_SVG}</div>`}
+   <div class="det"><h2>${esc(p.produttore||"—")}</h2><div class="mod">${esc(p.modello||"")}</div>
+   <table>${FIELDS.slice(2,7).map(([k,l])=>`<tr><td>${l}</td><td>${k==="pagata"?euro(num(p[k])):esc(p[k]||"—")}</td></tr>`).join("")}</table>
+   <div class="sec">Dimensioni</div>
+   <div class="dims">${DIMS.map(([k,l,un])=>`<div class="dim"><b>${fmtN(p[k])}${p[k]!=null&&p[k]!==""?` <small>${un}</small>`:""}</b><small>${l}</small></div>`).join("")}</div>
+   ${p.note?`<div class="sec">Note</div><p class="note" style="white-space:pre-line;color:var(--text)">${esc(p.note)}</p>`:""}
+   </div>`;
+  sh.classList.add("open");sh.scrollTop=0;
+  $("#bk").onclick=closeSheet;$("#ed").onclick=()=>openForm(p);
+}
+function closeSheet(){$("#sheet").classList.remove("open");$("#sheet").innerHTML="";}
+
+/* ---------- form ---------- */
+let newPhoto=null, removePhoto=false;
+async function openForm(p){
+  const isNew=!p;p=p||{};newPhoto=null;removePhoto=false;
+  const u=p.id?await fotoURL(p.id):null;
+  const inp=(k,l,extra="")=>`<label>${l}</label><input name="${k}" value="${esc(p[k]??"")}" ${SUGG[k]?`list="dl-${k}"`:""} ${extra}>`;
+  const sh=$("#sheet");
+  sh.innerHTML=`<div class="sbar"><button class="back" id="bk">Annulla</button><b>${isNew?"Nuova pipa":"Modifica"}</b><button class="back" id="sv">Salva</button></div>
+  <form class="det" id="f" autocomplete="off">
+   <div class="photo-pick" id="pp">${u?`<img src="${u}">`:`<div>📷 Tocca per aggiungere la foto</div>`}</div>
+   ${u?'<button type="button" class="btn2" id="rmf" style="margin-top:8px;width:100%">Rimuovi foto</button>':""}
+   ${inp("produttore","Produttore")}${inp("modello","Modello")}
+   <div class="row2"><div>${inp("stile","Stile pipa")}</div><div>${inp("shape","Shape")}</div></div>
+   <div class="row2"><div>${inp("filtro","Filtro")}</div><div>${inp("bocchino","Bocchino")}</div></div>
+   ${inp("pagata","Pagata (€)",'inputmode="decimal"')}
+   <div class="sec">Dimensioni (mm · peso in g)</div>
+   <div class="row3">${DIMS.map(([k,l])=>`<div>${inp(k,l,'inputmode="decimal"')}</div>`).join("")}</div>
+   <label>Note</label><textarea name="note" rows="3">${esc(p.note??"")}</textarea>
+   ${Object.entries(SUGG).map(([k,a])=>`<datalist id="dl-${k}">${a.map(x=>`<option value="${x}">`).join("")}</datalist>`).join("")}
+   ${isNew?"":'<div class="acts"><button type="button" class="btnd" id="del">Elimina pipa</button></div>'}
+  </form>`;
+  sh.classList.add("open");sh.scrollTop=0;
+  $("#bk").onclick=()=>isNew?closeSheet():openDetail(p.id);
+  $("#pp").onclick=()=>$("#photoIn").click();
+  if($("#rmf")) $("#rmf").onclick=()=>{removePhoto=true;newPhoto=null;$("#pp").innerHTML='<div>📷 Tocca per aggiungere la foto</div>';$("#rmf").remove();};
+  $("#photoIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+    newPhoto=await resizeImage(f);removePhoto=false;$("#pp").innerHTML=`<img src="${URL.createObjectURL(newPhoto)}">`;};
+  if($("#del")) $("#del").onclick=async()=>{
+    if(!confirm(`Eliminare ${p.produttore||""} ${p.modello||""}? Verrà cancellata anche la foto.`))return;
+    await delPipe(p.id);await delFoto(p.id);dropURL(p.id);PIPE=PIPE.filter(x=>x.id!==p.id);closeSheet();render();toast("Pipa eliminata");};
+  $("#sv").onclick=async()=>{
+    const fd=new FormData($("#f"));const o={...p};
+    for(const [k] of FIELDS) o[k]=(fd.get(k)||"").trim();
+    o.pagata=num(o.pagata);
+    for(const [k] of DIMS) o[k]=num(fd.get(k));
+    if(!o.produttore&&!o.modello){toast("Inserisci almeno produttore o modello");return;}
+    if(isNew){o.id=uid();o.creato=Date.now();}
+    o.modificato=Date.now();
+    await putPipe(o);
+    if(newPhoto){await putFoto(o.id,newPhoto);dropURL(o.id);}
+    else if(removePhoto){await delFoto(o.id);dropURL(o.id);}
+    const i=PIPE.findIndex(x=>x.id===o.id);if(i>=0)PIPE[i]=o;else PIPE.push(o);
+    render();openDetail(o.id);toast("Salvata");
+  };
+}
+
+/* ---------- stats ---------- */
+function bars(map){const e=Object.entries(map).sort((a,b)=>b[1]-a[1]);const m=Math.max(1,...e.map(x=>x[1]));
+  return e.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div><i style="width:${v/m*100}%"></i></div><span>${v}</span></div>`).join("")||'<p class="note">—</p>';}
+function renderStats(){
+  const by=k=>PIPE.reduce((m,p)=>{const v=p[k]||"Non indicato";m[v]=(m[v]||0)+1;return m;},{});
+  const tot=PIPE.reduce((s,p)=>s+(num(p.pagata)||0),0);
+  const conPrezzo=PIPE.filter(p=>num(p.pagata)!=null);
+  const pesi=PIPE.map(p=>num(p.peso)).filter(x=>x!=null);
+  $("#view").innerHTML=`<div class="stat-big">
+    <div class="dim"><b>${PIPE.length}</b><small>Pipe</small></div>
+    <div class="dim"><b>${euro(tot)}</b><small>Spesa totale</small></div>
+    <div class="dim"><b>${conPrezzo.length?euro(tot/conPrezzo.length):"—"}</b><small>Prezzo medio</small></div>
+    <div class="dim"><b>${pesi.length?fmtN(Math.round(pesi.reduce((a,b)=>a+b,0)/pesi.length*10)/10)+" g":"—"}</b><small>Peso medio</small></div>
+  </div>
+  <div class="sec">Per produttore</div>${bars(by("produttore"))}
+  <div class="sec">Per shape</div>${bars(by("shape"))}
+  <div class="sec">Per stile</div>${bars(by("stile"))}
+  <div class="sec">Per filtro</div>${bars(by("filtro"))}`;
+}
+
+/* ---------- backup ---------- */
+function renderBackup(){
+  $("#view").innerHTML=`<div class="det" style="padding:4px">
+   <div class="sec">Esporta</div>
+   <p class="note">Salva un file con tutte le pipe e le foto. Tienilo in iCloud Drive come copia di sicurezza.</p>
+   <button class="btn" id="exp" style="width:100%">Esporta backup</button>
+   <div class="sec">Importa</div>
+   <p class="note">Aggiunge o aggiorna le pipe dal file. Le pipe e le foto già presenti nell'app non vengono mai cancellate: una foto viene sostituita solo se nel file ce n'è una per quella pipa.</p>
+   <button class="btn2" id="imp" style="width:100%">Importa file…</button>
+  </div>`;
+  $("#exp").onclick=exportBackup;
+  $("#imp").onclick=()=>$("#importIn").click();
+}
+async function exportBackup(){
+  const out={app:"Le mie Pipe",versione:1,data:new Date().toISOString(),pipe:[]};
+  for(const p of PIPE){const b=await getFoto(p.id);out.pipe.push({...p,foto:b?await blobToData(b):undefined});}
+  const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
+  const name=`LeMiePipe_backup_${new Date().toISOString().slice(0,10)}.json`;
+  const file=new File([blob],name,{type:"application/json"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return;}catch(e){if(e.name==="AbortError")return;}}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+async function importData(data,silent){
+  const arr=Array.isArray(data)?data:data.pipe;if(!Array.isArray(arr))throw new Error("File non valido");
+  let nuove=0,agg=0;
+  for(const r of arr){
+    const {foto,...p}=r;if(!p.id)p.id=uid();
+    const old=PIPE.find(x=>x.id===p.id);
+    const o={...(old||{}),...p};if(!o.creato)o.creato=Date.now();
+    await putPipe(o);
+    if(foto){const b=typeof foto==="string"&&foto.startsWith("data:")?await dataToBlob(foto)
+      :await fetch(foto).then(x=>x.ok?x.blob():null).catch(()=>null);
+      if(b&&!(silent&&await getFoto(o.id))){await putFoto(o.id,b);dropURL(o.id);}}
+    const i=PIPE.findIndex(x=>x.id===o.id);if(i>=0){PIPE[i]=o;agg++;}else{PIPE.push(o);nuove++;}
+  }
+  return {nuove,agg};
+}
+$("#importIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const r=await importData(JSON.parse(await f.text()));toast(`${r.nuove} nuove · ${r.agg} aggiornate`);render();}
+  catch(err){alert("Impossibile importare: "+err.message);}};
+
+/* ---------- seed: pipe.json nel repository (solo pipe nuove, non tocca le esistenti) ---------- */
+async function loadSeed(){
+  try{
+    const r=await fetch("pipe.json",{cache:"no-cache"});if(!r.ok)return;
+    const data=await r.json();const arr=(Array.isArray(data)?data:data.pipe)||[];
+    const seen=JSON.parse(localStorage.getItem("seedVisti")||"[]");
+    const nuove=arr.filter(p=>p.id&&!seen.includes(p.id)&&!PIPE.some(x=>x.id===p.id));
+    if(nuove.length){await importData(nuove,true);toast(nuove.length+" pipe aggiunte");}
+    // foto nuove nel repository: aggiunte solo alle pipe che non hanno ancora una foto
+    for(const p of arr){ if(!p.foto||!PIPE.some(x=>x.id===p.id)||await getFoto(p.id)) continue;
+      const b=await fetch(p.foto).then(x=>x.ok?x.blob():null).catch(()=>null);
+      if(b){await putFoto(p.id,b);dropURL(p.id);} }
+    localStorage.setItem("seedVisti",JSON.stringify([...new Set([...seen,...arr.map(p=>p.id)])]));
+  }catch(e){}
+}
+
+(async()=>{
+  await openDB();PIPE=await getAll();render();
+  await loadSeed();render();
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
+})();
+</script>
+</body>
+</html>
