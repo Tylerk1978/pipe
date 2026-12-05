@@ -89,6 +89,26 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 .bar span:last-child{width:28px;text-align:right;color:var(--muted)}
 .note{color:var(--muted);font-size:14px;line-height:1.5}
 .lnk{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold2);padding-bottom:1px}
+.gal-wrap{position:relative;background:#140e0b}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;max-height:62vh;object-fit:contain;scroll-snap-align:center;display:block}
+.gal-n{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:3px 9px;border-radius:12px}
+.dots{display:flex;justify-content:center;gap:6px;padding:8px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--gold)}
+.viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;align-items:center}
+.viewer .gal{width:100%;height:100%;align-items:center}
+.viewer .gal img{max-height:100vh}
+.vclose{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;z-index:2;color:#fff;font-size:22px}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#140e0b;border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .tb{position:absolute;top:4px;width:28px;height:28px;padding:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:14px}
+.th .del{right:4px}.th .star{left:4px;color:var(--gold)}
+.th .main{position:absolute;left:0;right:0;bottom:0;background:rgba(214,170,105,.9);color:#2b1d16;font-size:11px;font-weight:600;text-align:center;padding:2px}
+.th.add{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);border-style:dashed;cursor:pointer}
+.th.add span{font-size:28px;line-height:1}.th.add small{font-size:11px;margin-top:4px}
 .ver{text-align:center;color:var(--muted);font-size:12px;opacity:.7;padding:26px 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
   background:var(--gold);color:#2b1d16;padding:10px 16px;border-radius:20px;font-weight:600;font-size:14px;
@@ -121,12 +141,12 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 
 <div class="sheet" id="sheet"></div>
 <div class="toast" id="toast"></div>
-<input type="file" id="photoIn" accept="image/*" hidden>
+<input type="file" id="photoIn" accept="image/*" multiple hidden>
 <input type="file" id="importIn" accept=".json,application/json" hidden>
 
 <script>
 "use strict";
-const VERSIONE="1.5", DATA_VERSIONE="5 dicembre 2026";
+const VERSIONE="1.6", DATA_VERSIONE="5 dicembre 2026";
 const PIPE_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><path d="M8 10h26v30a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 40z"/><rect x="32" y="34" width="26" height="9" rx="4"/><path d="M58 35l36 3v3l-36 3z"/></svg>';
 const FIELDS=[
   ["produttore","Produttore"],["modello","Modello"],["stile","Stile pipa"],["shape","Shape"],
@@ -155,14 +175,20 @@ const putPipe=p=>tx("pipe","readwrite",s=>s.put(p));
 const delPipe=id=>tx("pipe","readwrite",s=>s.delete(id));
 const getFoto=id=>tx("foto","readonly",s=>s.get(id));
 const putFoto=(id,blob)=>tx("foto","readwrite",s=>s.put(blob,id));
+async function getFotos(id){const v=await getFoto(id);return !v?[]:Array.isArray(v)?v:[v];}
+async function putFotos(id,arr){if(arr.length)await putFoto(id,arr);else await delFoto(id);dropURL(id);}
+async function addFotos(id,blobs,soloSeVuota){ // aggiunge senza mai cancellare
+  const cur=await getFotos(id);if(soloSeVuota&&cur.length)return;
+  const nuove=blobs.filter(b=>b&&!cur.some(c=>c.size===b.size&&c.type===b.type));
+  if(nuove.length)await putFotos(id,[...cur,...nuove]);}
 const delFoto=id=>tx("foto","readwrite",s=>s.delete(id));
 
 let PIPE=[]; const urls={};
-async function fotoURL(id){
-  if(urls[id]!==undefined) return urls[id];
-  const b=await getFoto(id); urls[id]=b?URL.createObjectURL(b):null; return urls[id];
+async function fotoURLs(id){
+  if(urls[id]) return urls[id];
+  urls[id]=(await getFotos(id)).map(b=>URL.createObjectURL(b)); return urls[id];
 }
-function dropURL(id){ if(urls[id]) URL.revokeObjectURL(urls[id]); delete urls[id]; }
+function dropURL(id){ (urls[id]||[]).forEach(u=>URL.revokeObjectURL(u)); delete urls[id]; }
 
 /* ---------- helpers ---------- */
 const $=s=>document.querySelector(s);
@@ -221,10 +247,12 @@ async function renderColl(){
 
 /* ---------- detail ---------- */
 async function openDetail(id){
-  const p=PIPE.find(x=>x.id===id);if(!p)return;const u=await fotoURL(id);
+  const p=PIPE.find(x=>x.id===id);if(!p)return;const us=await fotoURLs(id);
   const sh=$("#sheet");
   sh.innerHTML=`<div class="sbar"><button class="back" id="bk">‹ Collezione</button><button class="back" id="ed">Modifica</button></div>
-   ${u?`<img class="hero" src="${u}" alt="">`:`<div class="ph hero-ph">${PIPE_SVG}</div>`}
+   ${us.length?`<div class="gal-wrap"><div class="gal" id="gal">${us.map(u=>`<img src="${u}" alt="">`).join("")}</div>
+     ${us.length>1?`<div class="gal-n" id="galn">1 / ${us.length}</div><div class="dots">${us.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}</div>`
+     :`<div class="ph hero-ph">${PIPE_SVG}</div>`}
    <div class="det"><h2>${esc(p.produttore||"—")}</h2><div class="mod">${esc(p.modello||"")}</div>
    <table>${FIELDS.slice(2,7).map(([k,l])=>`<tr><td>${l}</td><td>${k==="pagata"?euro(num(p[k])):esc(p[k]||"—")}</td></tr>`).join("")}</table>
    <div class="sec">Dimensioni</div>
@@ -233,20 +261,31 @@ async function openDetail(id){
    </div>`;
   sh.classList.add("open");sh.scrollTop=0;
   $("#bk").onclick=closeSheet;$("#ed").onclick=()=>openForm(p);
+  const g=$("#gal");
+  if(g&&us.length>1) g.onscroll=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);
+    $("#galn").textContent=`${i+1} / ${us.length}`;document.querySelectorAll(".dots i").forEach((d,k)=>d.classList.toggle("on",k===i));};
+  if(g) g.querySelectorAll("img").forEach((im,i)=>im.onclick=()=>openViewer(us,i));
+}
+function openViewer(us,i){
+  const v=document.createElement("div");v.className="viewer";
+  v.innerHTML=`<button class="back vclose">✕</button><div class="gal">${us.map(u=>`<img src="${u}">`).join("")}</div>`;
+  document.body.appendChild(v);const g=v.querySelector(".gal");g.scrollLeft=i*g.clientWidth;
+  v.querySelector(".vclose").onclick=()=>v.remove();
 }
 function closeSheet(){$("#sheet").classList.remove("open");$("#sheet").innerHTML="";}
 
 /* ---------- form ---------- */
-let newPhoto=null, removePhoto=false;
+let work=[];
 async function openForm(p){
-  const isNew=!p;p=p||{};newPhoto=null;removePhoto=false;
-  const u=p.id?await fotoURL(p.id):null;
+  const isNew=!p;p=p||{};
+  work=p.id?await getFotos(p.id):[];
   const inp=(k,l,extra="")=>`<label>${l}</label><input name="${k}" value="${esc(p[k]??"")}" ${SUGG[k]?`list="dl-${k}"`:""} ${extra}>`;
   const sh=$("#sheet");
   sh.innerHTML=`<div class="sbar"><button class="back" id="bk">Annulla</button><b>${isNew?"Nuova pipa":"Modifica"}</b><button class="back" id="sv">Salva</button></div>
   <form class="det" id="f" autocomplete="off">
-   <div class="photo-pick" id="pp">${u?`<img src="${u}">`:`<div>📷 Tocca per aggiungere la foto</div>`}</div>
-   ${u?'<button type="button" class="btn2" id="rmf" style="margin-top:8px;width:100%">Rimuovi foto</button>':""}
+   <div class="sec" style="margin-top:4px">Foto</div>
+   <div class="thumbs" id="thumbs"></div>
+   <p class="note" style="font-size:12px;margin:6px 0 0">La prima foto è la principale. Tocca ★ per renderne principale un'altra.</p>
    ${inp("produttore","Produttore")}${inp("modello","Modello")}
    <div class="row2"><div>${inp("stile","Stile pipa")}</div><div>${inp("shape","Shape")}</div></div>
    <div class="row2"><div>${inp("filtro","Filtro")}</div><div>${inp("bocchino","Bocchino")}</div></div>
@@ -259,12 +298,21 @@ async function openForm(p){
   </form>`;
   sh.classList.add("open");sh.scrollTop=0;
   $("#bk").onclick=()=>isNew?closeSheet():openDetail(p.id);
-  $("#pp").onclick=()=>$("#photoIn").click();
-  if($("#rmf")) $("#rmf").onclick=()=>{removePhoto=true;newPhoto=null;$("#pp").innerHTML='<div>📷 Tocca per aggiungere la foto</div>';$("#rmf").remove();};
-  $("#photoIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-    newPhoto=await resizeImage(f);removePhoto=false;$("#pp").innerHTML=`<img src="${URL.createObjectURL(newPhoto)}">`;};
+  const tmp=[];
+  const drawThumbs=()=>{tmp.forEach(u=>URL.revokeObjectURL(u));tmp.length=0;
+    $("#thumbs").innerHTML=work.map((b,i)=>{const u=URL.createObjectURL(b);tmp.push(u);
+      return `<div class="th"><img src="${u}">${i===0?'<span class="main">Principale</span>':`<button type="button" class="tb star" data-i="${i}">★</button>`}
+        <button type="button" class="tb del" data-i="${i}">✕</button></div>`;}).join("")
+      +`<div class="th add" id="addf"><span>＋</span><small>Aggiungi foto</small></div>`;
+    $("#addf").onclick=()=>$("#photoIn").click();
+    $("#thumbs").querySelectorAll(".star").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;work.unshift(...work.splice(i,1));drawThumbs();});
+    $("#thumbs").querySelectorAll(".del").forEach(b=>b.onclick=()=>{if(!confirm("Togliere questa foto dalla pipa?"))return;work.splice(+b.dataset.i,1);drawThumbs();});
+  };
+  drawThumbs();
+  $("#photoIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
+    for(const f of fs){try{work.push(await resizeImage(f));}catch(err){}}drawThumbs();};
   if($("#del")) $("#del").onclick=async()=>{
-    if(!confirm(`Eliminare ${p.produttore||""} ${p.modello||""}? Verrà cancellata anche la foto.`))return;
+    if(!confirm(`Eliminare ${p.produttore||""} ${p.modello||""}? Verranno cancellate anche le sue foto.`))return;
     await delPipe(p.id);await delFoto(p.id);dropURL(p.id);PIPE=PIPE.filter(x=>x.id!==p.id);closeSheet();render();toast("Pipa eliminata");};
   $("#sv").onclick=async()=>{
     const fd=new FormData($("#f"));const o={...p};
@@ -275,8 +323,7 @@ async function openForm(p){
     if(isNew){o.id=uid();o.creato=Date.now();}
     o.modificato=Date.now();
     await putPipe(o);
-    if(newPhoto){await putFoto(o.id,newPhoto);dropURL(o.id);}
-    else if(removePhoto){await delFoto(o.id);dropURL(o.id);}
+    await putFotos(o.id,work);
     const i=PIPE.findIndex(x=>x.id===o.id);if(i>=0)PIPE[i]=o;else PIPE.push(o);
     render();openDetail(o.id);toast("Salvata");
   };
@@ -309,7 +356,7 @@ function renderBackup(){
    <p class="note">Salva un file con tutte le pipe e le foto. Tienilo in iCloud Drive come copia di sicurezza.</p>
    <button class="btn" id="exp" style="width:100%">Esporta backup</button>
    <div class="sec">Importa</div>
-   <p class="note">Aggiunge o aggiorna le pipe dal file. Le pipe e le foto già presenti nell'app non vengono mai cancellate: una foto viene sostituita solo se nel file ce n'è una per quella pipa.</p>
+   <p class="note">Aggiunge o aggiorna le pipe dal file. Le pipe e le foto già presenti nell'app non vengono mai cancellate: le foto del file vengono aggiunte a quelle che hai già.</p>
    <button class="btn2" id="imp" style="width:100%">Importa file…</button>
   </div>`;
   $("#exp").onclick=exportBackup;
@@ -317,7 +364,7 @@ function renderBackup(){
 }
 async function exportBackup(){
   const out={app:"Le mie Pipe",versione:1,data:new Date().toISOString(),pipe:[]};
-  for(const p of PIPE){const b=await getFoto(p.id);out.pipe.push({...p,foto:b?await blobToData(b):undefined});}
+  for(const p of PIPE){const bs=await getFotos(p.id);const f=[];for(const b of bs)f.push(await blobToData(b));out.pipe.push({...p,foto:f.length?f:undefined});}
   const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
   const name=`LeMiePipe_backup_${new Date().toISOString().slice(0,10)}.json`;
   const file=new File([blob],name,{type:"application/json"});
@@ -332,9 +379,7 @@ async function importData(data,silent){
     const old=PIPE.find(x=>x.id===p.id);
     const o={...(old||{}),...p};if(!o.creato)o.creato=Date.now();
     await putPipe(o);
-    if(foto){const b=typeof foto==="string"&&foto.startsWith("data:")?await dataToBlob(foto)
-      :await fetch(foto).then(x=>x.ok?x.blob():null).catch(()=>null);
-      if(b&&!(silent&&await getFoto(o.id))){await putFoto(o.id,b);dropURL(o.id);}}
+    if(foto){await addFotos(o.id,await loadFotos(foto),silent);}
     const i=PIPE.findIndex(x=>x.id===o.id);if(i>=0){PIPE[i]=o;agg++;}else{PIPE.push(o);nuove++;}
   }
   return {nuove,agg};
@@ -343,6 +388,10 @@ $("#importIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if
   try{const r=await importData(JSON.parse(await f.text()));toast(`${r.nuove} nuove · ${r.agg} aggiornate`);render();}
   catch(err){alert("Impossibile importare: "+err.message);}};
 
+async function loadFotos(f){const arr=Array.isArray(f)?f:[f];const out=[];
+  for(const x of arr){if(typeof x!=="string")continue;
+    out.push(x.startsWith("data:")?await dataToBlob(x):await fetch(x).then(r=>r.ok?r.blob():null).catch(()=>null));}
+  return out.filter(Boolean);}
 /* ---------- seed: pipe.json nel repository (solo pipe nuove, non tocca le esistenti) ---------- */
 async function loadSeed(){
   try{
@@ -352,9 +401,8 @@ async function loadSeed(){
     const nuove=arr.filter(p=>p.id&&!seen.includes(p.id)&&!PIPE.some(x=>x.id===p.id));
     if(nuove.length){await importData(nuove,true);toast(nuove.length+" pipe aggiunte");}
     // foto nuove nel repository: aggiunte solo alle pipe che non hanno ancora una foto
-    for(const p of arr){ if(!p.foto||!PIPE.some(x=>x.id===p.id)||await getFoto(p.id)) continue;
-      const b=await fetch(p.foto).then(x=>x.ok?x.blob():null).catch(()=>null);
-      if(b){await putFoto(p.id,b);dropURL(p.id);} }
+    for(const p of arr){ if(!p.foto||!PIPE.some(x=>x.id===p.id)||(await getFotos(p.id)).length) continue;
+      await addFotos(p.id,await loadFotos(p.foto),true); }
     localStorage.setItem("seedVisti",JSON.stringify([...new Set([...seen,...arr.map(p=>p.id)])]));
   }catch(e){}
 }
