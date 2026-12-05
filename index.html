@@ -6,11 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Le mie Pipe">
+<meta name="apple-mobile-web-app-title" content="Fumolento">
 <meta name="theme-color" content="#2b1d16">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<title>Le mie Pipe</title>
+<title>Fumolento</title>
 <style>
 :root{
   --bg:#1e1510; --bg2:#2b1d16; --card:#33231a; --line:#4a3426;
@@ -109,6 +109,28 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 .th .main{position:absolute;left:0;right:0;bottom:0;background:rgba(214,170,105,.9);color:#2b1d16;font-size:11px;font-weight:600;text-align:center;padding:2px}
 .th.add{display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);border-style:dashed;cursor:pointer}
 .th.add span{font-size:28px;line-height:1}.th.add small{font-size:11px;margin-top:4px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px;margin-top:10px}
+.seg button{flex:1;background:none;color:var(--muted);padding:7px 0;border-radius:8px;font-size:15px;font-weight:600}
+.seg button.on{background:var(--gold);color:#2b1d16}
+.rate{display:flex;gap:6px;align-items:center}
+.rate i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold2);display:inline-block}
+.rate i.on{background:var(--gold);border-color:var(--gold)}
+.rates td:last-child{text-align:left}
+.rpick{display:flex;gap:6px}
+.rpick button{flex:1;padding:9px 0;background:var(--card);border:1px solid var(--line);color:var(--muted);font-weight:600}
+.rpick button.on{background:var(--gold);color:#2b1d16;border-color:var(--gold)}
+.txt{white-space:pre-line;color:var(--text)}
+.stars{position:relative;display:inline-block;line-height:1;font-size:20px;letter-spacing:2px;vertical-align:middle;cursor:default}
+.stars .s-bg{color:var(--line)}
+.stars .s-fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--gold)}
+.sv{color:var(--muted);font-size:13px;margin-left:6px}
+.spick{display:flex;align-items:center;gap:8px}
+.spick .big .stars{font-size:32px;cursor:pointer}
+.spick .azz{margin-left:auto;background:none;color:var(--muted);font-size:13px;padding:6px 4px}
+.card.info{background:var(--bg2);border-color:var(--gold2)}
+.ib{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
+.ib b{font-family:var(--serif);color:var(--gold);font-size:17px}
+.ib p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--text)}
 .ver{text-align:center;color:var(--muted);font-size:12px;opacity:.7;padding:26px 0 6px}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);
   background:var(--gold);color:#2b1d16;padding:10px 16px;border-radius:20px;font-weight:600;font-size:14px;
@@ -118,15 +140,11 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 </head>
 <body>
 <header>
-  <div class="top"><h1>Le mie <span>Pipe</span></h1><div class="count" id="count"></div></div>
+  <div class="top"><h1>Fumo<span>lento</span></h1><div class="count" id="count"></div></div>
+  <div class="seg" id="seg"><button data-k="pipe" class="on">Pipe</button><button data-k="tab">Tabacchi</button></div>
   <div class="tools" id="tools">
-    <input id="q" type="search" placeholder="Cerca produttore, modello, shape…">
-    <select id="sort">
-      <option value="prod">Produttore</option>
-      <option value="shape">Shape</option>
-      <option value="price">Prezzo</option>
-      <option value="recent">Ultime aggiunte</option>
-    </select>
+    <input id="q" type="search">
+    <select id="sort"></select>
   </div>
 </header>
 
@@ -146,44 +164,83 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 
 <script>
 "use strict";
-const VERSIONE="1.6", DATA_VERSIONE="5 dicembre 2026";
+const VERSIONE="2.0", DATA_VERSIONE="5 dicembre 2026";
 const PIPE_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><path d="M8 10h26v30a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 40z"/><rect x="32" y="34" width="26" height="9" rx="4"/><path d="M58 35l36 3v3l-36 3z"/></svg>';
-const FIELDS=[
-  ["produttore","Produttore"],["modello","Modello"],["stile","Stile pipa"],["shape","Shape"],
-  ["filtro","Filtro"],["bocchino","Bocchino"],["pagata","Pagata"],["note","Note"]
-];
+const TAB_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><rect x="30" y="8" width="40" height="8" rx="3"/><rect x="32" y="18" width="36" height="36" rx="5"/></svg>';
+
+/* ---------- definizione delle due sezioni ---------- */
+const KINDS={
+  pipe:{store:"pipe",seed:"pipe.json",titolo:"Pipe",uno:"pipa",tanti:"pipe",svg:PIPE_SVG,
+    nuovo:"Nuova pipa",
+    cerca:"Cerca produttore, modello, shape…",
+    testo:["produttore","modello","stile","shape","filtro","bocchino","note"],
+    riga:p=>[p.modello,p.shape].filter(Boolean).join(" · "),
+    titolo2:"modello",
+    sort:[["prod","Produttore"],["shape","Shape"],["price","Prezzo"],["recent","Ultime aggiunte"]]},
+  tab:{store:"tabacchi",seed:"tabacchi.json",titolo:"Tabacchi",uno:"tabacco",tanti:"tabacchi",svg:TAB_SVG,
+    nuovo:"Nuovo tabacco",
+    cerca:"Cerca produttore, nome, composizione…",
+    testo:["produttore","nome","stile","composizione","caratteristiche"],
+    riga:p=>[p.nome,p.stile].filter(Boolean).join(" · "),
+    titolo2:"nome",
+    sort:[["prod","Produttore"],["nome","Nome"],["corpo","Corpo"],["arom","Gusto aromatico"],["recent","Ultimi aggiunti"]]}
+};
+const PIPE_FIELDS=[["stile","Stile pipa"],["shape","Shape"],["filtro","Filtro"],["bocchino","Bocchino"],["pagata","Pagata"]];
 const DIMS=[
   ["diamInt","Ø interno","mm"],["diamEst","Ø esterno","mm"],["profondita","Prof. fornello","mm"],
   ["lunghezza","Lunghezza","mm"],["altezza","Altezza","mm"],["peso","Peso","g"]
 ];
+const RATES=[["corpo","Corpo"],["arom","Gusto aromatico"],["profumo","Profumo ambientale"]];
+const RMAX=5; // stelle, con mezzi voti
 const SUGG={
   stile:["Dritta","Curva","Semicurva","Classica","Freehand","Danese","Inglese","Italiana","Rustica","Sabbiata","Liscia"],
   shape:["Billiard","Bent Billiard","Apple","Bent Apple","Dublin","Bent Dublin","Pot","Prince","Bulldog","Rhodesian","Poker","Canadian","Liverpool","Lumberman","Lovat","Zulu","Author","Egg","Tomato","Volcano","Brandy","Acorn","Oom Paul","Calabash","Churchwarden","Chimney","Cutty","Horn","Freehand"],
-  filtro:["Senza filtro","9 mm","6 mm","3 mm"],
-  bocchino:["Ebanite","Cumberland","Metacrilato","Acrilico","Corno","Ambra"]
+  filtro:["Senza filtro","Nessuno","9 mm","6 mm","3 mm"],
+  bocchino:["Ebanite","Cumberland","Metacrilato","Acrilico","Corno","Ambra"],
+  tstile:["Aromatico","Non aromatico","English","Balkan","Virginia","Virginia/Perique","Burley","Cavendish","Latakia","Navy flake"]
 };
+
+/* ---------- info tabacchi ---------- */
+const INFO_TIPI=[
+ ["Virginia","Fruttato, dolce, fumato in purezza ma anche in miscela."],
+ ["Kentucky","Il colore è marrone scuro e l’intenso sapore ricorda il legno, offrendo sempre un gusto pieno e indimenticabile. È un tabacco piuttosto forte, non a caso viene impiegato per realizzare sigari come il Toscano, ma anche per conferire corpo alla miscela, come nei Black Cavendish e nelle English Mixture."],
+ ["Latakia","Prende il nome dalla città siriana che l'ha prodotto in origine. Affumicatura molto pronunciata, ma a differenza del kentucky è più aromatico (mirto, etc). Ora viene prodotto prevalentemente a Cipro. Il Latakia deriva da piante essiccate, successivamente poste ad affumicare attraverso dei fuochi di legna aromatica. Questo processo conferisce i caratteristici colore scuro e aroma che lo contraddistinguono."],
+ ["Orientali (o Turchi)","Grande famiglia di tabacchi speziati che vanno mischiati ad altri."],
+ ["Burley","Il Burley è un tabacco del tipo light air-cured (cioè la categoria dei tabacchi chiari curati ad aria), dal colore marrone/bruno-rossiccio. È caratterizzato da una buona combustibilità e una consistenza leggera. Inoltre, non presenta un aroma particolarmente intenso, cosa che lo rende perfetto per accompagnare altri sapori, grazie alla spugnosità della foglia. Il Burley è frequentemente utilizzato nelle miscele aromatizzate, venendo sottoposto a vari trattamenti, come la tostatura e il flavouring."],
+ ["Cavendish","Il Cavendish, di per sé, è una miscela a sé stante. Generalmente, è composta da quantità variabili di Burley, Virginia e Orientali, ma talvolta anche Kentucky. Per preparare il Cavendish, si sottopone la miscela ad un processo di dolcificazione, solitamente a base di sciroppo d’acero, miele o melassa, assicurandole una prima aromatizzazione (alla curarina o al cacao) e maturazione. Successivamente, si passa alla cottura e, eventualmente, alla fermentazione, così da ottenere un gusto più liscio. Infine, si conclude la preparazione con un’aromatizzazione finale a base di essenze alla frutta, naturali o artificiali."],
+ ["Perique","Il \"tartufo\" dei tabacchi. È un tipo di Burley, con la differenza di essere sottoposto a un lungo processo di doppia fermentazione. La fermentazione viene ottenuta da periodi di macerazione, in cui le foglie di Perique vengono contenute in botti, usate precedentemente per l’invecchiamento dei Bourbon.\nProprio per questo lungo processo di affinazione dell’aroma, è uno dei tabacchi da pipa più costosi e ricercati."]
+];
+const INFO_COMP=[
+ ["I Virginiosi","In virginia in purezza o in predominanza virginia (virginia perique, virginia kentucky). Spesso si trova pressato in flake."],
+ ["English Mixture","L’elemento che più la contraddistingue è il Latakia, fortemente presente, che viene spesso accompagnato da Virginia, Oriental ed altre varietà. Si tratta di una miscela particolarmente apprezzata nelle fumate pomeridiane, capace di mettere d’accordo sia principianti, che esperti."],
+ ["Aromatizzati","Miscele fatte di tabacchi vari (virginia, burley, cavendish) impregnati con aromi aggiuntivi. Gli additivi sono perlopiù naturali, come lo zucchero di canna, il cacao, la vanillina, gli olii essenziali o i distillati. Probabilmente è la categoria che il neofita dovrebbe evitare, perché i suoi forti sapori pizzicano non poco la lingua, rendendo particolarmente intensa, e talvolta stucchevole, la fumata."],
+ ["Naturali","Tabacchi non trattati, non aromatizzati. Taglio ribbon classico."]
+];
 
 /* ---------- IndexedDB ---------- */
 let db;
-function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("lemiepipe",1);
-  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore("pipe",{keyPath:"id"});d.createObjectStore("foto");};
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("lemiepipe",2);
+  r.onupgradeneeded=()=>{const d=r.result;
+    if(!d.objectStoreNames.contains("pipe"))d.createObjectStore("pipe",{keyPath:"id"});
+    if(!d.objectStoreNames.contains("foto"))d.createObjectStore("foto");
+    if(!d.objectStoreNames.contains("tabacchi"))d.createObjectStore("tabacchi",{keyPath:"id"});};
   r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error);});}
 function tx(store,mode,fn){return new Promise((res,rej)=>{const t=db.transaction(store,mode);const s=t.objectStore(store);
   const out=fn(s);t.oncomplete=()=>res(out instanceof IDBRequest?out.result:out);t.onerror=()=>rej(t.error);});}
-const getAll=()=>tx("pipe","readonly",s=>s.getAll());
-const putPipe=p=>tx("pipe","readwrite",s=>s.put(p));
-const delPipe=id=>tx("pipe","readwrite",s=>s.delete(id));
+const getAll=st=>tx(st,"readonly",s=>s.getAll());
+const putItem=(st,p)=>tx(st,"readwrite",s=>s.put(p));
+const delItem=(st,id)=>tx(st,"readwrite",s=>s.delete(id));
 const getFoto=id=>tx("foto","readonly",s=>s.get(id));
-const putFoto=(id,blob)=>tx("foto","readwrite",s=>s.put(blob,id));
+const putFoto=(id,v)=>tx("foto","readwrite",s=>s.put(v,id));
+const delFoto=id=>tx("foto","readwrite",s=>s.delete(id));
 async function getFotos(id){const v=await getFoto(id);return !v?[]:Array.isArray(v)?v:[v];}
 async function putFotos(id,arr){if(arr.length)await putFoto(id,arr);else await delFoto(id);dropURL(id);}
 async function addFotos(id,blobs,soloSeVuota){ // aggiunge senza mai cancellare
   const cur=await getFotos(id);if(soloSeVuota&&cur.length)return;
   const nuove=blobs.filter(b=>b&&!cur.some(c=>c.size===b.size&&c.type===b.type));
   if(nuove.length)await putFotos(id,[...cur,...nuove]);}
-const delFoto=id=>tx("foto","readwrite",s=>s.delete(id));
 
-let PIPE=[]; const urls={};
+const DATA={pipe:[],tab:[]}; const urls={};
 async function fotoURLs(id){
   if(urls[id]) return urls[id];
   urls[id]=(await getFotos(id)).map(b=>URL.createObjectURL(b)); return urls[id];
@@ -202,7 +259,9 @@ function linkify(t){
     return `<a href="${href}" target="_blank" rel="noopener" class="lnk">${host} ↗</a>`;});
 }
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),1800);}
-const uid=()=>"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const uid=k=>(k==="tab"?"t":"p")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const stars=v=>`<span class="stars"><span class="s-bg">★★★★★</span><span class="s-fg" style="width:${(v||0)/RMAX*100}%">★★★★★</span></span>`;
+const fmtV=v=>v==null?"":String(v).replace(".",",");
 
 function resizeImage(file,max=1600){return new Promise((res,rej)=>{
   const img=new Image();img.onload=()=>{let w=img.naturalWidth,h=img.naturalHeight;const k=Math.min(1,max/Math.max(w,h));
@@ -212,58 +271,92 @@ function resizeImage(file,max=1600){return new Promise((res,rej)=>{
 const blobToData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b);});
 const dataToBlob=async d=>(await fetch(d)).blob();
 
-/* ---------- tabs ---------- */
-let tab="coll";
+/* ---------- navigazione ---------- */
+let tab="coll", kind="pipe";
+try{kind=localStorage.getItem("sezione")==="tab"?"tab":"pipe";}catch(e){}
+function setKind(k){kind=k;try{localStorage.setItem("sezione",k);}catch(e){}
+  document.querySelectorAll("#seg button").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
+  $("#q").value="";$("#q").placeholder=KINDS[k].cerca;
+  $("#sort").innerHTML=KINDS[k].sort.map(([v,l])=>`<option value="${v}">${l}</option>`).join("");
+  render();window.scrollTo(0,0);}
+document.querySelectorAll("#seg button").forEach(b=>b.onclick=()=>setKind(b.dataset.k));
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab==="add"){openForm(kind);return;}
   tab=b.dataset.tab;document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
-  if(tab==="add"){openForm();tab="coll";document.querySelector('nav [data-tab="coll"]').classList.add("on");b.classList.remove("on");}
   render();window.scrollTo(0,0);});
 $("#q").oninput=render;$("#sort").onchange=render;
 
 function render(){
-  $("#ver").textContent=`Le mie Pipe · versione ${VERSIONE} · ${DATA_VERSIONE}`;
+  const K=KINDS[kind],L=DATA[kind];
+  $("#ver").textContent=`Fumolento · versione ${VERSIONE} · ${DATA_VERSIONE}`;
+  $("#seg").style.display=tab==="backup"?"none":"flex";
   $("#tools").style.display=tab==="coll"?"flex":"none";
-  $("#count").textContent=PIPE.length+(PIPE.length===1?" pipa":" pipe");
+  $("#count").textContent=tab==="backup"?"":L.length+" "+(L.length===1?K.uno:K.tanti);
   if(tab==="stats") return renderStats();
   if(tab==="backup") return renderBackup();
   renderColl();
 }
 
-async function renderColl(){
+function renderColl(){
+  const K=KINDS[kind];
   const q=$("#q").value.trim().toLowerCase();
-  let list=PIPE.filter(p=>!q||[p.produttore,p.modello,p.shape,p.stile,p.bocchino,p.filtro].join(" ").toLowerCase().includes(q));
+  let list=DATA[kind].filter(p=>!q||K.testo.map(k=>p[k]).join(" ").toLowerCase().includes(q));
   const s=$("#sort").value, c=(a,b)=>String(a||"").localeCompare(String(b||""),"it",{sensitivity:"base"});
+  const n2=K.titolo2;
   list.sort((a,b)=>s==="shape"?c(a.shape,b.shape)||c(a.produttore,b.produttore)
     :s==="price"?(num(b.pagata)??-1)-(num(a.pagata)??-1)
+    :s==="nome"?c(a.nome,b.nome)
+    :s==="corpo"||s==="arom"?(b[s]||0)-(a[s]||0)||c(a.produttore,b.produttore)
     :s==="recent"?(b.creato||0)-(a.creato||0)
-    :c(a.produttore,b.produttore)||c(a.modello,b.modello));
+    :c(a.produttore,b.produttore)||c(a[n2],b[n2]));
   const v=$("#view");
-  if(!PIPE.length){v.innerHTML='<div class="empty">'+PIPE_SVG.replace("<svg",'<svg style="width:90px;opacity:.4"')+'<p>Nessuna pipa ancora.<br>Tocca <b>＋ Aggiungi</b> oppure importa un file da <b>Backup</b>.</p></div>';return;}
-  if(!list.length){v.innerHTML='<div class="empty">Nessuna pipa trovata.</div>';return;}
-  v.innerHTML='<div class="grid">'+list.map(p=>`<div class="card row" data-id="${p.id}">
-    <div class="cap"><b>${esc(p.produttore||"—")}</b><small>${esc(p.modello||"")}${p.shape?" · "+esc(p.shape):""}</small></div><span class="chev">›</span></div>`).join("")+'</div>';
-  v.querySelectorAll(".card").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
+  if(!DATA[kind].length){v.innerHTML=`<div class="empty">${K.svg.replace("<svg",'<svg style="width:90px;opacity:.4"')}<p>Nessun elemento ancora.<br>Tocca <b>＋ Aggiungi</b> oppure importa un file da <b>Backup</b>.</p></div>`;return;}
+  if(!list.length){v.innerHTML='<div class="empty">Nessun risultato.</div>';return;}
+  const info=kind==="tab"&&!q?`<div class="card row info" id="infoT"><div class="cap"><b>ℹ︎ Info tabacchi</b><small>Tipi di tabacco e composizioni</small></div><span class="chev">›</span></div>`:"";
+  v.innerHTML='<div class="grid">'+info+list.map(p=>`<div class="card row" data-id="${p.id}">
+    <div class="cap"><b>${esc(p.produttore||"—")}</b><small>${esc(K.riga(p))}</small></div><span class="chev">›</span></div>`).join("")+'</div>';
+  v.querySelectorAll(".card[data-id]").forEach(e=>e.onclick=()=>openDetail(kind,e.dataset.id));
+  if($("#infoT")) $("#infoT").onclick=openInfo;
+}
+function openInfo(){
+  const blocco=([t,d])=>`<div class="ib"><b>${esc(t)}</b><p>${esc(d).replace(/\n/g,"<br>")}</p></div>`;
+  const sh=$("#sheet");
+  sh.innerHTML=`<div class="sbar"><button class="back" id="bk">‹ Tabacchi</button><b>Info</b><span style="width:60px"></span></div>
+   <div class="det"><h2>Info tabacchi</h2>
+   <div class="sec">Tipi di tabacco</div>${INFO_TIPI.map(blocco).join("")}
+   <div class="sec">Composizioni</div>${INFO_COMP.map(blocco).join("")}</div>`;
+  sh.classList.add("open");sh.scrollTop=0;$("#bk").onclick=closeSheet;
 }
 
-/* ---------- detail ---------- */
-async function openDetail(id){
-  const p=PIPE.find(x=>x.id===id);if(!p)return;const us=await fotoURLs(id);
+/* ---------- scheda ---------- */
+async function openDetail(k,id){
+  const K=KINDS[k];const p=DATA[k].find(x=>x.id===id);if(!p)return;const us=await fotoURLs(id);
+  let corpo;
+  if(k==="pipe"){
+    corpo=`<h2>${esc(p.produttore||"—")}</h2><div class="mod">${esc(p.modello||"")}</div>
+    <table>${PIPE_FIELDS.map(([f,l])=>`<tr><td>${l}</td><td>${f==="pagata"?euro(num(p[f])):esc(p[f]||"—")}</td></tr>`).join("")}</table>
+    <div class="sec">Dimensioni</div>
+    <div class="dims">${DIMS.map(([f,l,un])=>`<div class="dim"><b>${fmtN(p[f])}${p[f]!=null&&p[f]!==""?` <small>${un}</small>`:""}</b><small>${l}</small></div>`).join("")}</div>
+    ${p.note?`<div class="sec">Note</div><p class="note txt">${linkify(p.note)}</p>`:""}`;
+  }else{
+    corpo=`<h2>${esc(p.produttore||"—")}</h2><div class="mod">${esc(p.nome||"")}</div>
+    <table><tr><td>Stile</td><td>${esc(p.stile||"—")}</td></tr>
+      <tr><td>Composizione</td><td>${esc(p.composizione||"—")}</td></tr></table>
+    <div class="sec">Profilo</div>
+    <table class="rates">${RATES.map(([f,l])=>`<tr><td>${l}</td><td>${stars(p[f])} <small class="sv">${fmtV(p[f])}</small></td></tr>`).join("")}</table>
+    ${p.caratteristiche?`<div class="sec">Caratteristiche</div><p class="note txt">${linkify(p.caratteristiche)}</p>`:""}`;
+  }
   const sh=$("#sheet");
-  sh.innerHTML=`<div class="sbar"><button class="back" id="bk">‹ Collezione</button><button class="back" id="ed">Modifica</button></div>
+  sh.innerHTML=`<div class="sbar"><button class="back" id="bk">‹ ${K.titolo}</button><button class="back" id="ed">Modifica</button></div>
    ${us.length?`<div class="gal-wrap"><div class="gal" id="gal">${us.map(u=>`<img src="${u}" alt="">`).join("")}</div>
      ${us.length>1?`<div class="gal-n" id="galn">1 / ${us.length}</div><div class="dots">${us.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}</div>`
-     :`<div class="ph hero-ph">${PIPE_SVG}</div>`}
-   <div class="det"><h2>${esc(p.produttore||"—")}</h2><div class="mod">${esc(p.modello||"")}</div>
-   <table>${FIELDS.slice(2,7).map(([k,l])=>`<tr><td>${l}</td><td>${k==="pagata"?euro(num(p[k])):esc(p[k]||"—")}</td></tr>`).join("")}</table>
-   <div class="sec">Dimensioni</div>
-   <div class="dims">${DIMS.map(([k,l,un])=>`<div class="dim"><b>${fmtN(p[k])}${p[k]!=null&&p[k]!==""?` <small>${un}</small>`:""}</b><small>${l}</small></div>`).join("")}</div>
-   ${p.note?`<div class="sec">Note</div><p class="note" style="white-space:pre-line;color:var(--text)">${linkify(p.note)}</p>`:""}
-   </div>`;
+     :`<div class="ph hero-ph">${K.svg}</div>`}
+   <div class="det">${corpo}</div>`;
   sh.classList.add("open");sh.scrollTop=0;
-  $("#bk").onclick=closeSheet;$("#ed").onclick=()=>openForm(p);
+  $("#bk").onclick=closeSheet;$("#ed").onclick=()=>openForm(k,p);
   const g=$("#gal");
   if(g&&us.length>1) g.onscroll=()=>{const i=Math.round(g.scrollLeft/g.clientWidth);
-    $("#galn").textContent=`${i+1} / ${us.length}`;document.querySelectorAll(".dots i").forEach((d,k)=>d.classList.toggle("on",k===i));};
+    $("#galn").textContent=`${i+1} / ${us.length}`;document.querySelectorAll(".dots i").forEach((d,j)=>d.classList.toggle("on",j===i));};
   if(g) g.querySelectorAll("img").forEach((im,i)=>im.onclick=()=>openViewer(us,i));
 }
 function openViewer(us,i){
@@ -274,30 +367,46 @@ function openViewer(us,i){
 }
 function closeSheet(){$("#sheet").classList.remove("open");$("#sheet").innerHTML="";}
 
-/* ---------- form ---------- */
+/* ---------- modulo ---------- */
 let work=[];
-async function openForm(p){
-  const isNew=!p;p=p||{};
+async function openForm(k,p){
+  const K=KINDS[k];const isNew=!p;p=p||{};
   work=p.id?await getFotos(p.id):[];
-  const inp=(k,l,extra="")=>`<label>${l}</label><input name="${k}" value="${esc(p[k]??"")}" ${SUGG[k]?`list="dl-${k}"`:""} ${extra}>`;
+  const inp=(f,l,extra="",dl=f)=>`<label>${l}</label><input name="${f}" value="${esc(p[f]??"")}" ${SUGG[dl]?`list="dl-${dl}"`:""} ${extra}>`;
+  let campi;
+  if(k==="pipe"){
+    campi=`${inp("produttore","Produttore")}${inp("modello","Modello")}
+     <div class="row2"><div>${inp("stile","Stile pipa")}</div><div>${inp("shape","Shape")}</div></div>
+     <div class="row2"><div>${inp("filtro","Filtro")}</div><div>${inp("bocchino","Bocchino")}</div></div>
+     ${inp("pagata","Pagata (€)",'inputmode="decimal"')}
+     <div class="sec">Dimensioni (mm · peso in g)</div>
+     <div class="row3">${DIMS.map(([f,l])=>`<div>${inp(f,l,'inputmode="decimal"')}</div>`).join("")}</div>
+     <label>Note</label><textarea name="note" rows="3">${esc(p.note??"")}</textarea>`;
+  }else{
+    campi=`${inp("produttore","Produttore")}${inp("nome","Nome")}
+     ${inp("stile","Stile","","tstile")}
+     <label>Composizione</label><textarea name="composizione" rows="2">${esc(p.composizione??"")}</textarea>
+     ${RATES.map(([f,l])=>`<label>${l}</label><div class="spick" data-f="${f}"><span class="big">${stars(p[f])}</span><span class="sv">${fmtV(p[f])||"–"}</span><button type="button" class="azz">Azzera</button></div>`).join("")}
+     <p class="note" style="font-size:12px;margin:6px 0 0">Tocca la metà sinistra di una stella per il mezzo voto, la destra per il voto intero.</p>
+     <label>Caratteristiche</label><textarea name="caratteristiche" rows="5">${esc(p.caratteristiche??"")}</textarea>`;
+  }
   const sh=$("#sheet");
-  sh.innerHTML=`<div class="sbar"><button class="back" id="bk">Annulla</button><b>${isNew?"Nuova pipa":"Modifica"}</b><button class="back" id="sv">Salva</button></div>
+  sh.innerHTML=`<div class="sbar"><button class="back" id="bk">Annulla</button><b>${isNew?K.nuovo:"Modifica"}</b><button class="back" id="sv">Salva</button></div>
   <form class="det" id="f" autocomplete="off">
    <div class="sec" style="margin-top:4px">Foto</div>
    <div class="thumbs" id="thumbs"></div>
    <p class="note" style="font-size:12px;margin:6px 0 0">La prima foto è la principale. Tocca ★ per renderne principale un'altra.</p>
-   ${inp("produttore","Produttore")}${inp("modello","Modello")}
-   <div class="row2"><div>${inp("stile","Stile pipa")}</div><div>${inp("shape","Shape")}</div></div>
-   <div class="row2"><div>${inp("filtro","Filtro")}</div><div>${inp("bocchino","Bocchino")}</div></div>
-   ${inp("pagata","Pagata (€)",'inputmode="decimal"')}
-   <div class="sec">Dimensioni (mm · peso in g)</div>
-   <div class="row3">${DIMS.map(([k,l])=>`<div>${inp(k,l,'inputmode="decimal"')}</div>`).join("")}</div>
-   <label>Note</label><textarea name="note" rows="3">${esc(p.note??"")}</textarea>
-   ${Object.entries(SUGG).map(([k,a])=>`<datalist id="dl-${k}">${a.map(x=>`<option value="${x}">`).join("")}</datalist>`).join("")}
-   ${isNew?"":'<div class="acts"><button type="button" class="btnd" id="del">Elimina pipa</button></div>'}
+   ${campi}
+   ${Object.entries(SUGG).map(([f,a])=>`<datalist id="dl-${f}">${a.map(x=>`<option value="${x}">`).join("")}</datalist>`).join("")}
+   ${isNew?"":`<div class="acts"><button type="button" class="btnd" id="del">Elimina ${K.uno}</button></div>`}
   </form>`;
   sh.classList.add("open");sh.scrollTop=0;
-  $("#bk").onclick=()=>isNew?closeSheet():openDetail(p.id);
+  $("#bk").onclick=()=>isNew?closeSheet():openDetail(k,p.id);
+  const rv={};RATES.forEach(([f])=>rv[f]=p[f]??null);
+  sh.querySelectorAll(".spick").forEach(r=>{const f=r.dataset.f,st=r.querySelector(".stars");
+    const upd=()=>{r.querySelector(".s-fg").style.width=(rv[f]||0)/RMAX*100+"%";r.querySelector(".sv").textContent=fmtV(rv[f])||"–";};
+    st.onclick=e=>{const b=st.getBoundingClientRect();rv[f]=Math.min(RMAX,Math.max(.5,Math.ceil((e.clientX-b.left)/b.width*RMAX*2)/2));upd();};
+    r.querySelector(".azz").onclick=()=>{rv[f]=null;upd();};});
   const tmp=[];
   const drawThumbs=()=>{tmp.forEach(u=>URL.revokeObjectURL(u));tmp.length=0;
     $("#thumbs").innerHTML=work.map((b,i)=>{const u=URL.createObjectURL(b);tmp.push(u);
@@ -306,39 +415,58 @@ async function openForm(p){
       +`<div class="th add" id="addf"><span>＋</span><small>Aggiungi foto</small></div>`;
     $("#addf").onclick=()=>$("#photoIn").click();
     $("#thumbs").querySelectorAll(".star").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;work.unshift(...work.splice(i,1));drawThumbs();});
-    $("#thumbs").querySelectorAll(".del").forEach(b=>b.onclick=()=>{if(!confirm("Togliere questa foto dalla pipa?"))return;work.splice(+b.dataset.i,1);drawThumbs();});
+    $("#thumbs").querySelectorAll(".del").forEach(b=>b.onclick=()=>{if(!confirm("Togliere questa foto?"))return;work.splice(+b.dataset.i,1);drawThumbs();});
   };
   drawThumbs();
   $("#photoIn").onchange=async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;
     for(const f of fs){try{work.push(await resizeImage(f));}catch(err){}}drawThumbs();};
   if($("#del")) $("#del").onclick=async()=>{
-    if(!confirm(`Eliminare ${p.produttore||""} ${p.modello||""}? Verranno cancellate anche le sue foto.`))return;
-    await delPipe(p.id);await delFoto(p.id);dropURL(p.id);PIPE=PIPE.filter(x=>x.id!==p.id);closeSheet();render();toast("Pipa eliminata");};
+    if(!confirm(`Eliminare ${p.produttore||""} ${p[K.titolo2]||""}? Verranno cancellate anche le sue foto.`))return;
+    await delItem(K.store,p.id);await delFoto(p.id);dropURL(p.id);DATA[k]=DATA[k].filter(x=>x.id!==p.id);closeSheet();render();toast("Eliminato");};
   $("#sv").onclick=async()=>{
     const fd=new FormData($("#f"));const o={...p};
-    for(const [k] of FIELDS) o[k]=(fd.get(k)||"").trim();
-    o.pagata=num(o.pagata);
-    for(const [k] of DIMS) o[k]=num(fd.get(k));
-    if(!o.produttore&&!o.modello){toast("Inserisci almeno produttore o modello");return;}
-    if(isNew){o.id=uid();o.creato=Date.now();}
+    if(k==="pipe"){
+      for(const f of ["produttore","modello","stile","shape","filtro","bocchino","note"]) o[f]=(fd.get(f)||"").trim();
+      o.pagata=num(fd.get("pagata"));
+      for(const [f] of DIMS) o[f]=num(fd.get(f));
+    }else{
+      for(const f of ["produttore","nome","stile","composizione","caratteristiche"]) o[f]=(fd.get(f)||"").trim();
+      for(const [f] of RATES) o[f]=rv[f];
+    }
+    if(!o.produttore&&!o[K.titolo2]){toast("Inserisci almeno produttore o "+(k==="pipe"?"modello":"nome"));return;}
+    if(isNew){o.id=uid(k);o.creato=Date.now();}
     o.modificato=Date.now();
-    await putPipe(o);
+    await putItem(K.store,o);
     await putFotos(o.id,work);
-    const i=PIPE.findIndex(x=>x.id===o.id);if(i>=0)PIPE[i]=o;else PIPE.push(o);
-    render();openDetail(o.id);toast("Salvata");
+    const i=DATA[k].findIndex(x=>x.id===o.id);if(i>=0)DATA[k][i]=o;else DATA[k].push(o);
+    render();openDetail(k,o.id);toast("Salvato");
   };
 }
 
-/* ---------- stats ---------- */
+/* ---------- statistiche ---------- */
 function bars(map){const e=Object.entries(map).sort((a,b)=>b[1]-a[1]);const m=Math.max(1,...e.map(x=>x[1]));
   return e.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><div><i style="width:${v/m*100}%"></i></div><span>${v}</span></div>`).join("")||'<p class="note">—</p>';}
 function renderStats(){
-  const by=k=>PIPE.reduce((m,p)=>{const v=p[k]||"Non indicato";m[v]=(m[v]||0)+1;return m;},{});
-  const tot=PIPE.reduce((s,p)=>s+(num(p.pagata)||0),0);
-  const conPrezzo=PIPE.filter(p=>num(p.pagata)!=null);
-  const pesi=PIPE.map(p=>num(p.peso)).filter(x=>x!=null);
+  const L=DATA[kind];
+  const by=f=>L.reduce((m,p)=>{const v=p[f]||"Non indicato";m[v]=(m[v]||0)+1;return m;},{});
+  if(kind==="tab"){
+    const media=f=>{const v=L.map(p=>p[f]).filter(x=>x);return v.length?fmtN(Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10):"—";};
+    $("#view").innerHTML=`<div class="stat-big">
+      <div class="dim"><b>${L.length}</b><small>Tabacchi</small></div>
+      <div class="dim"><b>${media("corpo")}</b><small>Corpo medio</small></div>
+      <div class="dim"><b>${media("arom")}</b><small>Gusto aromatico medio</small></div>
+      <div class="dim"><b>${media("profumo")}</b><small>Profumo ambientale medio</small></div>
+    </div>
+    <div class="sec">Per produttore</div>${bars(by("produttore"))}
+    <div class="sec">Per stile</div>${bars(by("stile"))}
+    <div class="sec">Per corpo</div>${bars(by("corpo"))}`;
+    return;
+  }
+  const tot=L.reduce((s,p)=>s+(num(p.pagata)||0),0);
+  const conPrezzo=L.filter(p=>num(p.pagata)!=null);
+  const pesi=L.map(p=>num(p.peso)).filter(x=>x!=null);
   $("#view").innerHTML=`<div class="stat-big">
-    <div class="dim"><b>${PIPE.length}</b><small>Pipe</small></div>
+    <div class="dim"><b>${L.length}</b><small>Pipe</small></div>
     <div class="dim"><b>${euro(tot)}</b><small>Spesa totale</small></div>
     <div class="dim"><b>${conPrezzo.length?euro(tot/conPrezzo.length):"—"}</b><small>Prezzo medio</small></div>
     <div class="dim"><b>${pesi.length?fmtN(Math.round(pesi.reduce((a,b)=>a+b,0)/pesi.length*10)/10)+" g":"—"}</b><small>Peso medio</small></div>
@@ -349,70 +477,82 @@ function renderStats(){
   <div class="sec">Per filtro</div>${bars(by("filtro"))}`;
 }
 
-/* ---------- backup ---------- */
+/* ---------- backup (pipe + tabacchi in un unico file) ---------- */
 function renderBackup(){
   $("#view").innerHTML=`<div class="det" style="padding:4px">
    <div class="sec">Esporta</div>
-   <p class="note">Salva un file con tutte le pipe e le foto. Tienilo in iCloud Drive come copia di sicurezza.</p>
+   <p class="note">Salva un unico file con tutte le pipe, tutti i tabacchi e tutte le foto. Tienilo in iCloud Drive come copia di sicurezza.</p>
    <button class="btn" id="exp" style="width:100%">Esporta backup</button>
    <div class="sec">Importa</div>
-   <p class="note">Aggiunge o aggiorna le pipe dal file. Le pipe e le foto già presenti nell'app non vengono mai cancellate: le foto del file vengono aggiunte a quelle che hai già.</p>
+   <p class="note">Aggiunge o aggiorna pipe e tabacchi dal file. Quello che hai già nell'app non viene mai cancellato: le foto del file vengono aggiunte a quelle che hai già.</p>
    <button class="btn2" id="imp" style="width:100%">Importa file…</button>
   </div>`;
   $("#exp").onclick=exportBackup;
   $("#imp").onclick=()=>$("#importIn").click();
 }
+async function packList(L){const out=[];
+  for(const p of L){const bs=await getFotos(p.id);const f=[];for(const b of bs)f.push(await blobToData(b));out.push({...p,foto:f.length?f:undefined});}
+  return out;}
 async function exportBackup(){
-  const out={app:"Le mie Pipe",versione:1,data:new Date().toISOString(),pipe:[]};
-  for(const p of PIPE){const bs=await getFotos(p.id);const f=[];for(const b of bs)f.push(await blobToData(b));out.pipe.push({...p,foto:f.length?f:undefined});}
+  toast("Preparo il backup…");
+  const out={app:"Fumolento",versione:2,data:new Date().toISOString(),pipe:await packList(DATA.pipe),tabacchi:await packList(DATA.tab)};
   const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
-  const name=`LeMiePipe_backup_${new Date().toISOString().slice(0,10)}.json`;
+  const name=`Fumolento_backup_${new Date().toISOString().slice(0,10)}.json`;
   const file=new File([blob],name,{type:"application/json"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return;}catch(e){if(e.name==="AbortError")return;}}
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
 }
-async function importData(data,silent){
-  const arr=Array.isArray(data)?data:data.pipe;if(!Array.isArray(arr))throw new Error("File non valido");
-  let nuove=0,agg=0;
-  for(const r of arr){
-    const {foto,...p}=r;if(!p.id)p.id=uid();
-    const old=PIPE.find(x=>x.id===p.id);
-    const o={...(old||{}),...p};if(!o.creato)o.creato=Date.now();
-    await putPipe(o);
-    if(foto){await addFotos(o.id,await loadFotos(foto),silent);}
-    const i=PIPE.findIndex(x=>x.id===o.id);if(i>=0){PIPE[i]=o;agg++;}else{PIPE.push(o);nuove++;}
-  }
-  return {nuove,agg};
-}
-$("#importIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{const r=await importData(JSON.parse(await f.text()));toast(`${r.nuove} nuove · ${r.agg} aggiornate`);render();}
-  catch(err){alert("Impossibile importare: "+err.message);}};
-
 async function loadFotos(f){const arr=Array.isArray(f)?f:[f];const out=[];
   for(const x of arr){if(typeof x!=="string")continue;
     out.push(x.startsWith("data:")?await dataToBlob(x):await fetch(x).then(r=>r.ok?r.blob():null).catch(()=>null));}
   return out.filter(Boolean);}
-/* ---------- seed: pipe.json nel repository (solo pipe nuove, non tocca le esistenti) ---------- */
-async function loadSeed(){
+async function importList(k,arr,silent){
+  let nuove=0,agg=0;
+  for(const r of arr){
+    const {foto,...p}=r;if(!p.id)p.id=uid(k);
+    const old=DATA[k].find(x=>x.id===p.id);
+    const o={...(old||{}),...p};if(!o.creato)o.creato=Date.now();
+    await putItem(KINDS[k].store,o);
+    if(foto) await addFotos(o.id,await loadFotos(foto),silent);
+    const i=DATA[k].findIndex(x=>x.id===o.id);if(i>=0){DATA[k][i]=o;agg++;}else{DATA[k].push(o);nuove++;}
+  }
+  return {nuove,agg};
+}
+$("#importIn").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const d=JSON.parse(await f.text());
+    const pp=Array.isArray(d)?d:(d.pipe||[]);const tt=Array.isArray(d)?[]:(d.tabacchi||[]);
+    if(!pp.length&&!tt.length)throw new Error("file non valido");
+    const a=await importList("pipe",pp),b=await importList("tab",tt);
+    toast(`${a.nuove+b.nuove} nuovi · ${a.agg+b.agg} aggiornati`);render();}
+  catch(err){alert("Impossibile importare: "+err.message);}};
+
+/* ---------- dati del repository (pipe.json, tabacchi.json): solo elementi nuovi ---------- */
+async function loadSeed(k){
   try{
-    const r=await fetch("pipe.json",{cache:"no-cache"});if(!r.ok)return;
-    const data=await r.json();const arr=(Array.isArray(data)?data:data.pipe)||[];
+    const r=await fetch(KINDS[k].seed,{cache:"no-cache"});if(!r.ok)return 0;
+    const data=await r.json();const arr=(Array.isArray(data)?data:(data.pipe||data.tabacchi))||[];
     const seen=JSON.parse(localStorage.getItem("seedVisti")||"[]");
-    const nuove=arr.filter(p=>p.id&&!seen.includes(p.id)&&!PIPE.some(x=>x.id===p.id));
-    if(nuove.length){await importData(nuove,true);toast(nuove.length+" pipe aggiunte");}
-    // foto nuove nel repository: aggiunte solo alle pipe che non hanno ancora una foto
-    for(const p of arr){ if(!p.foto||!PIPE.some(x=>x.id===p.id)||(await getFotos(p.id)).length) continue;
+    const nuove=arr.filter(p=>p.id&&!seen.includes(p.id)&&!DATA[k].some(x=>x.id===p.id));
+    if(nuove.length) await importList(k,nuove,true);
+    // foto nel repository: aggiunte solo agli elementi che non hanno ancora foto
+    for(const p of arr){ if(!p.foto||!DATA[k].some(x=>x.id===p.id)||(await getFotos(p.id)).length) continue;
       await addFotos(p.id,await loadFotos(p.foto),true); }
     localStorage.setItem("seedVisti",JSON.stringify([...new Set([...seen,...arr.map(p=>p.id)])]));
-  }catch(e){}
+    return nuove.length;
+  }catch(e){return 0;}
 }
 
 (async()=>{
-  await openDB();PIPE=await getAll();render();
-  await loadSeed();render();
+  await openDB();
+  DATA.pipe=await getAll("pipe");DATA.tab=await getAll("tabacchi");
+  setKind(kind);
+  const n=(await loadSeed("pipe"))+(await loadSeed("tab"));
+  if(n)toast(n+" elementi aggiunti");
+  render();
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
   if(navigator.storage&&navigator.storage.persist) navigator.storage.persist();
 })();
+
 </script>
 </body>
 </html>

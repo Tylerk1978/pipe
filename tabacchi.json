@@ -1,0 +1,54 @@
+{
+ "app": "Le mie Pipe",
+ "versione": 2,
+ "tabacchi": [
+  {
+   "id": "skandinavik-white",
+   "produttore": "Skandinavik",
+   "nome": "White",
+   "stile": "",
+   "composizione": "Burley, Virginia",
+   "caratteristiche": "Il più leggero.",
+   "corpo": 1,
+   "arom": 2,
+   "profumo": 2,
+   "creato": 1
+  },
+  {
+   "id": "skandinavik-regular",
+   "produttore": "Skandinavik",
+   "nome": "Regular",
+   "stile": "",
+   "composizione": "Burley, Virginia",
+   "caratteristiche": "Un po' più intenso del White.",
+   "corpo": 2,
+   "arom": 1,
+   "profumo": 1,
+   "creato": 2
+  },
+  {
+   "id": "skandinavik-mixture",
+   "produttore": "Skandinavik",
+   "nome": "Mixture",
+   "stile": "",
+   "composizione": "Black Cavendish, Burley maturi, Virginia Bright",
+   "caratteristiche": "",
+   "corpo": 2,
+   "arom": 2,
+   "profumo": 3,
+   "creato": 3
+  },
+  {
+   "id": "skandinavik-sungold",
+   "produttore": "Skandinavik",
+   "nome": "Sungold",
+   "stile": "",
+   "composizione": "Burley, Virginia, Cavendish, Oriental/Turkish",
+   "caratteristiche": "Aromatizzato alla vaniglia.",
+   "corpo": 2,
+   "arom": 3,
+   "profumo": 3,
+   "creato": 4
+  }
+ ]
+}
