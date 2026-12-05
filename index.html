@@ -20,6 +20,9 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans)}
+html{height:100%;min-height:100vh;min-height:-webkit-fill-available}
+body{min-height:100vh;min-height:100dvh;min-height:-webkit-fill-available}
+main{min-height:calc(100vh - 140px);min-height:calc(100dvh - 140px)}
 body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:5;background:linear-gradient(var(--bg2),rgba(43,29,22,.96));
   padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line)}
@@ -164,7 +167,7 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 
 <script>
 "use strict";
-const VERSIONE="2.0", DATA_VERSIONE="5 dicembre 2026";
+const VERSIONE="2.1", DATA_VERSIONE="5 dicembre 2026";
 const PIPE_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><path d="M8 10h26v30a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 40z"/><rect x="32" y="34" width="26" height="9" rx="4"/><path d="M58 35l36 3v3l-36 3z"/></svg>';
 const TAB_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><rect x="30" y="8" width="40" height="8" rx="3"/><rect x="32" y="18" width="36" height="36" rx="5"/></svg>';
 
@@ -180,8 +183,8 @@ const KINDS={
   tab:{store:"tabacchi",seed:"tabacchi.json",titolo:"Tabacchi",uno:"tabacco",tanti:"tabacchi",svg:TAB_SVG,
     nuovo:"Nuovo tabacco",
     cerca:"Cerca produttore, nome, composizione…",
-    testo:["produttore","nome","stile","composizione","caratteristiche"],
-    riga:p=>[p.nome,p.stile].filter(Boolean).join(" · "),
+    testo:["produttore","nome","composizione","caratteristiche"],
+    riga:p=>p.nome||"",
     titolo2:"nome",
     sort:[["prod","Produttore"],["nome","Nome"],["corpo","Corpo"],["arom","Gusto aromatico"],["recent","Ultimi aggiunti"]]}
 };
@@ -196,8 +199,7 @@ const SUGG={
   stile:["Dritta","Curva","Semicurva","Classica","Freehand","Danese","Inglese","Italiana","Rustica","Sabbiata","Liscia"],
   shape:["Billiard","Bent Billiard","Apple","Bent Apple","Dublin","Bent Dublin","Pot","Prince","Bulldog","Rhodesian","Poker","Canadian","Liverpool","Lumberman","Lovat","Zulu","Author","Egg","Tomato","Volcano","Brandy","Acorn","Oom Paul","Calabash","Churchwarden","Chimney","Cutty","Horn","Freehand"],
   filtro:["Senza filtro","Nessuno","9 mm","6 mm","3 mm"],
-  bocchino:["Ebanite","Cumberland","Metacrilato","Acrilico","Corno","Ambra"],
-  tstile:["Aromatico","Non aromatico","English","Balkan","Virginia","Virginia/Perique","Burley","Cavendish","Latakia","Navy flake"]
+  bocchino:["Ebanite","Cumberland","Metacrilato","Acrilico","Corno","Ambra"]
 };
 
 /* ---------- info tabacchi ---------- */
@@ -340,8 +342,7 @@ async function openDetail(k,id){
     ${p.note?`<div class="sec">Note</div><p class="note txt">${linkify(p.note)}</p>`:""}`;
   }else{
     corpo=`<h2>${esc(p.produttore||"—")}</h2><div class="mod">${esc(p.nome||"")}</div>
-    <table><tr><td>Stile</td><td>${esc(p.stile||"—")}</td></tr>
-      <tr><td>Composizione</td><td>${esc(p.composizione||"—")}</td></tr></table>
+    <table><tr><td>Composizione</td><td>${esc(p.composizione||"—")}</td></tr></table>
     <div class="sec">Profilo</div>
     <table class="rates">${RATES.map(([f,l])=>`<tr><td>${l}</td><td>${stars(p[f])} <small class="sv">${fmtV(p[f])}</small></td></tr>`).join("")}</table>
     ${p.caratteristiche?`<div class="sec">Caratteristiche</div><p class="note txt">${linkify(p.caratteristiche)}</p>`:""}`;
@@ -384,7 +385,6 @@ async function openForm(k,p){
      <label>Note</label><textarea name="note" rows="3">${esc(p.note??"")}</textarea>`;
   }else{
     campi=`${inp("produttore","Produttore")}${inp("nome","Nome")}
-     ${inp("stile","Stile","","tstile")}
      <label>Composizione</label><textarea name="composizione" rows="2">${esc(p.composizione??"")}</textarea>
      ${RATES.map(([f,l])=>`<label>${l}</label><div class="spick" data-f="${f}"><span class="big">${stars(p[f])}</span><span class="sv">${fmtV(p[f])||"–"}</span><button type="button" class="azz">Azzera</button></div>`).join("")}
      <p class="note" style="font-size:12px;margin:6px 0 0">Tocca la metà sinistra di una stella per il mezzo voto, la destra per il voto intero.</p>
@@ -430,7 +430,7 @@ async function openForm(k,p){
       o.pagata=num(fd.get("pagata"));
       for(const [f] of DIMS) o[f]=num(fd.get(f));
     }else{
-      for(const f of ["produttore","nome","stile","composizione","caratteristiche"]) o[f]=(fd.get(f)||"").trim();
+      for(const f of ["produttore","nome","composizione","caratteristiche"]) o[f]=(fd.get(f)||"").trim();
       for(const [f] of RATES) o[f]=rv[f];
     }
     if(!o.produttore&&!o[K.titolo2]){toast("Inserisci almeno produttore o "+(k==="pipe"?"modello":"nome"));return;}
@@ -458,7 +458,6 @@ function renderStats(){
       <div class="dim"><b>${media("profumo")}</b><small>Profumo ambientale medio</small></div>
     </div>
     <div class="sec">Per produttore</div>${bars(by("produttore"))}
-    <div class="sec">Per stile</div>${bars(by("stile"))}
     <div class="sec">Per corpo</div>${bars(by("corpo"))}`;
     return;
   }
