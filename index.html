@@ -37,7 +37,10 @@ button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 1
 .btn2{background:var(--card);color:var(--text);border:1px solid var(--line)}
 .btnd{background:transparent;color:var(--danger);border:1px solid var(--danger)}
 main{padding:14px 12px}
-.grid{display:grid;grid-template-columns:1fr;gap:14px;max-width:700px;margin:0 auto}
+.grid{display:grid;grid-template-columns:1fr;gap:8px;max-width:700px;margin:0 auto}
+.card.row{display:flex;align-items:center}
+.card.row .cap{flex:1;min-width:0;padding:12px 14px}
+.chev{color:var(--gold2);font-size:26px;padding:0 14px 0 4px;line-height:1}
 .card{background:var(--card);border-radius:12px;overflow:hidden;border:1px solid var(--line);cursor:pointer}
 .ph{aspect-ratio:2/1;background:#140e0b center/contain no-repeat;display:flex;align-items:center;justify-content:center;color:var(--line)}
 .ph svg{width:28%;opacity:.55}
@@ -122,7 +125,7 @@ form label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
 
 <script>
 "use strict";
-const VERSIONE="1.2", DATA_VERSIONE="5 dicembre 2026";
+const VERSIONE="1.3", DATA_VERSIONE="5 dicembre 2026";
 const PIPE_SVG='<svg viewBox="0 0 100 60" fill="currentColor"><path d="M8 10h26v30a12 12 0 0 1-12 12h-2A12 12 0 0 1 8 40z"/><rect x="32" y="34" width="26" height="9" rx="4"/><path d="M58 35l36 3v3l-36 3z"/></svg>';
 const FIELDS=[
   ["produttore","Produttore"],["modello","Modello"],["stile","Stile pipa"],["shape","Shape"],
@@ -205,10 +208,9 @@ async function renderColl(){
   const v=$("#view");
   if(!PIPE.length){v.innerHTML='<div class="empty">'+PIPE_SVG.replace("<svg",'<svg style="width:90px;opacity:.4"')+'<p>Nessuna pipa ancora.<br>Tocca <b>＋ Aggiungi</b> oppure importa un file da <b>Backup</b>.</p></div>';return;}
   if(!list.length){v.innerHTML='<div class="empty">Nessuna pipa trovata.</div>';return;}
-  v.innerHTML='<div class="grid">'+list.map(p=>`<div class="card" data-id="${p.id}"><div class="ph" data-f="${p.id}">${PIPE_SVG}</div>
-    <div class="cap"><b>${esc(p.produttore||"—")}</b><small>${esc(p.modello||"")}${p.shape?" · "+esc(p.shape):""}</small></div></div>`).join("")+'</div>';
+  v.innerHTML='<div class="grid">'+list.map(p=>`<div class="card row" data-id="${p.id}">
+    <div class="cap"><b>${esc(p.produttore||"—")}</b><small>${esc(p.modello||"")}${p.shape?" · "+esc(p.shape):""}</small></div><span class="chev">›</span></div>`).join("")+'</div>';
   v.querySelectorAll(".card").forEach(e=>e.onclick=()=>openDetail(e.dataset.id));
-  for(const e of v.querySelectorAll("[data-f]")){const u=await fotoURL(e.dataset.f);if(u){e.style.backgroundImage=`url(${u})`;e.innerHTML="";}}
 }
 
 /* ---------- detail ---------- */
